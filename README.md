@@ -595,7 +595,7 @@ Note: all v1.x releases used the group ID `com.helger` only.
 
 # News and Noteworthy
 
-v5.0.0 - work in progress
+v5.0.0 - 2026-11-28
 * The backends are now created by a factory: the new SPI interface `IPeppolReportingBackendProviderSPI` creates `IPeppolReportingBackend` instances via `PeppolReportingBackend.createBackend (IConfig)`, which must be closed after usage. This is incompatible for custom backend implementations
 * Added the configuration property `peppol.reporting.backend` to select the backend, if more than one is on the classpath
 * Reading reporting items moved to the separate interface `IPeppolReportingItemReader`, with `forEachReportingItem` as the method to implement and `iterateReportingItems` as default method
