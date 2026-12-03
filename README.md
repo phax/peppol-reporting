@@ -191,6 +191,14 @@ It supports the following configuration properties:
 * **`peppol.reporting.mongodb.dbname`**: the MongoDB database name to use  
 * **`peppol.reporting.mongodb.collection`** (since v2.2.1): the MongoDB collection name to use. Defaults to `reporting-items`.
 
+The class `MongoClientWrapper` either creates its own `MongoClient` from the connection string, or (since v5.0.1)
+uses an existing `MongoClient` together with a database name.
+An existing client is not closed by `MongoClientWrapper.close ()`, so an application can share one client
+(including `ClientSession` based transactions) between the reporting items and its own collections.
+The client and the database are available via `getMongoClient ()` and `getDatabase ()`.
+To use an existing client with the backend, override `createClientWrapper (IConfig)` in a subclass of
+`PeppolReportingBackendMongoDBSPI`.
+
 ### Storage in Redis
 
 Submodule `peppol-reporting-backend-redis` stores data in Redis. Make sure you use persistent storage for this one.
@@ -594,6 +602,10 @@ Usage as Maven BOM:
 Note: all v1.x releases used the group ID `com.helger` only.
 
 # News and Noteworthy
+
+v5.0.1 - work in progress
+* (MongoDB) Added `MongoClientWrapper.getMongoClient ()` and `getDatabase ()`
+* (MongoDB) Added a `MongoClientWrapper` constructor that takes an existing `MongoClient`, which is not closed by the wrapper. See [#27](https://github.com/phax/peppol-reporting/issues/27)
 
 v5.0.0 - 2026-11-28
 * The backends are now created by a factory: the new SPI interface `IPeppolReportingBackendProviderSPI` creates `IPeppolReportingBackend` instances via `PeppolReportingBackend.createBackend (IConfig)`, which must be closed after usage. This is incompatible for custom backend implementations

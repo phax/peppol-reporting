@@ -62,7 +62,7 @@ public class PeppolReportingBackendMongoDB extends AbstractPeppolReportingBacken
    *
    * @param aClientWrapper
    *        The MongoDB client wrapper to use. May not be <code>null</code>. It is closed together
-   *        with this backend.
+   *        with this backend - an existing MongoDB client passed into the wrapper stays open.
    * @param sCollection
    *        The name of the collection to store the reporting items in. May neither be
    *        <code>null</code> nor empty.
