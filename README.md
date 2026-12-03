@@ -469,6 +469,32 @@ The output produced by the accumulator-based approach is **functionally identica
 `EndUserStatisticsReport.builder().reportingItemList(allItems).build()` or the equivalent TSR builder —
 all FullSet/Total counts and all Subset/Subtotal entries will match exactly.
 
+### Sizing guidance
+
+The accumulators avoid keeping the reporting items in memory, but they still keep the state of the reporting period in memory:
+* `EUSRReportingItemAccumulator` keeps every distinct end user ID once, mapped to an int index, and the full set and each subset keep the indices of their end users. Its memory grows with the number of distinct end users.
+* `TSRReportingItemAccumulator` keeps one counter per subtotal key, so its memory grows with the number of distinct combinations of other service provider, document type, process and countries - not with the number of items.
+
+The load test `LoadTestReportingItemAccumulator` in the `peppol-reporting` submodule measures this.
+It is not part of the normal build and is run explicitly:
+
+```
+mvn test -pl peppol-reporting -Dtest=LoadTestReportingItemAccumulator -DargLine=-Xmx8g
+```
+
+Results on a MacBook (10 cores, OpenJDK 17, default G1 garbage collector) with 7 document types, 20 end user countries and 500 other service providers (see the class Javadoc for the exact data mix).
+"Heap" is the retained heap of the accumulator after garbage collection. The accumulation time includes the creation of the test items.
+
+| Items per month | Distinct end users | EUSR heap | EUSR accumulation time | EUSR XML size | TSR heap | TSR subtotals | TSR XML size |
+|-----------------|--------------------|-----------|------------------------|---------------|----------|---------------|--------------|
+| 100 000         | 10 000             | 4 MB      | 0.1 s                  | 140 KB        | 2 MB     | 19 578        | 10 MB        |
+| 1 000 000       | 100 000            | 28 MB     | 0.4 s                  | 141 KB        | 5 MB     | 48 694        | 25 MB        |
+| 10 000 000      | 1 000 000          | 328 MB    | 5.7 s                  | 142 KB        | 8 MB     | 70 708        | 37 MB        |
+
+As a rule of thumb, the EUSR accumulator needs about 350 bytes heap per distinct end user (about 35 MB per 100 000 distinct end users), for end user IDs of 18 characters.
+Before v5.0.1 it needed about 1.3 KB per distinct end user and was about 2.5 times slower.
+The TSR accumulator memory is negligible in comparison, but the TSR XML can become large if many combinations of service provider, document type and countries occur.
+
 ## Report XML Serialization
 
 The JAXB generated domain model classes reside in the packages `com.helger.peppol.reporting.jaxb.eusr.v110` and `com.helger.peppol.reporting.jaxb.tsr.v101`.
@@ -606,6 +632,8 @@ Note: all v1.x releases used the group ID `com.helger` only.
 v5.0.1 - work in progress
 * (MongoDB) Added `MongoClientWrapper.getMongoClient ()` and `getDatabase ()`
 * (MongoDB) Added a `MongoClientWrapper` constructor that takes an existing `MongoClient`, which is not closed by the wrapper. See [#27](https://github.com/phax/peppol-reporting/issues/27)
+* Added the load test `LoadTestReportingItemAccumulator` for the TSR and EUSR accumulators and added sizing guidance to the README. See [#28](https://github.com/phax/peppol-reporting/issues/28)
+* `EUSRReportingItemAccumulator` now needs about 75% less heap and is about 2.5 times faster, by storing each end user ID only once and using int indices in the full set and the subsets. The created reports are unchanged
 
 v5.0.0 - 2026-11-28
 * The backends are now created by a factory: the new SPI interface `IPeppolReportingBackendProviderSPI` creates `IPeppolReportingBackend` instances via `PeppolReportingBackend.createBackend (IConfig)`, which must be closed after usage. This is incompatible for custom backend implementations

@@ -22,10 +22,10 @@ import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.Nonempty;
 import com.helger.base.numeric.BigHelper;
-import com.helger.collection.commons.CommonsHashSet;
+import com.helger.collection.commons.CommonsHashMap;
 import com.helger.collection.commons.CommonsTreeMap;
-import com.helger.collection.commons.ICommonsSet;
-import com.helger.collection.commons.ICommonsSortedMap;
+import com.helger.collection.commons.ICommonsMap;
+import com.helger.collection.map.IntIntMap;
 import com.helger.peppol.reporting.api.EPeppolReportType;
 import com.helger.peppol.reporting.api.PeppolReportingHelper;
 import com.helger.peppol.reporting.api.PeppolReportingItem;
@@ -41,6 +41,11 @@ import com.helger.peppol.reporting.jaxb.eusr.v110.SubsetType;
  * batches), then call {@link #fillReport(EndUserStatisticsReportType)} to populate the report.
  * </p>
  * <p>
+ * Each distinct end user ID is stored only once and mapped to an int index. The full set and each
+ * subset only keep the indices of their end users, together with the information whether the end
+ * user was sending, receiving or both.
+ * </p>
+ * <p>
  * <strong>Thread-safety:</strong> This class is <em>not</em> thread-safe. Callers must not share an
  * instance across threads without external synchronisation.
  * </p>
@@ -50,35 +55,115 @@ import com.helger.peppol.reporting.jaxb.eusr.v110.SubsetType;
  */
 public class EUSRReportingItemAccumulator
 {
+  private static final int FLAG_SENDING = 1;
+  private static final int FLAG_RECEIVING = 2;
+
   private static final class EndUserCounter
   {
-    private final ICommonsSet <String> m_aSenders = new CommonsHashSet <> ();
-    private final ICommonsSet <String> m_aReceivers = new CommonsHashSet <> ();
-    private final ICommonsSet <String> m_aSendersOrReceivers = new CommonsHashSet <> ();
+    // Maps the end user index to a combination of FLAG_SENDING and FLAG_RECEIVING
+    private final IntIntMap m_aFlags = new IntIntMap ();
+    private int m_nSenders = 0;
+    private int m_nReceivers = 0;
 
-    public void inc (@NonNull @Nonempty final String sEndUserID, final boolean bSending)
+    public void inc (final int nEndUserIndex, final int nFlag)
     {
-      if (bSending)
-        m_aSenders.add (sEndUserID);
-      else
-        m_aReceivers.add (sEndUserID);
-      m_aSendersOrReceivers.add (sEndUserID);
+      // 0 (IntIntMap.NO_VALUE) means the end user is not contained yet
+      final int nOldFlags = m_aFlags.get (nEndUserIndex);
+      if ((nOldFlags & nFlag) == 0)
+      {
+        m_aFlags.put (nEndUserIndex, nOldFlags | nFlag);
+        if (nFlag == FLAG_SENDING)
+          m_nSenders++;
+        else
+          m_nReceivers++;
+      }
+    }
+
+    public void fillCounts (@NonNull final FullSetType aFullSet)
+    {
+      aFullSet.setSendingEndUsers (BigHelper.toBigInteger (m_nSenders));
+      aFullSet.setReceivingEndUsers (BigHelper.toBigInteger (m_nReceivers));
+      aFullSet.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (m_aFlags.size ()));
+    }
+
+    public void fillCounts (@NonNull final SubsetType aSubset)
+    {
+      aSubset.setSendingEndUsers (BigHelper.toBigInteger (m_nSenders));
+      aSubset.setReceivingEndUsers (BigHelper.toBigInteger (m_nReceivers));
+      aSubset.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (m_aFlags.size ()));
     }
   }
 
-  // Full-set counters
-  private final ICommonsSet <String> m_aSendingEndUsers = new CommonsHashSet <> ();
-  private final ICommonsSet <String> m_aReceivingEndUsers = new CommonsHashSet <> ();
-  private final ICommonsSet <String> m_aSendingOrReceivingEndUsers = new CommonsHashSet <> ();
+  /**
+   * All counters that are affected by a single combination of document type, process and end user
+   * country. This avoids looking up each subset map for every item.
+   */
+  private static final class SubsetCounters
+  {
+    private final EndUserCounter m_aDT_PR;
+    private final EndUserCounter m_aEUC;
+    private final EndUserCounter m_aDT_EUC;
+    private final EndUserCounter m_aDT_PR_EUC = new EndUserCounter ();
 
-  // Subset maps
-  private final ICommonsSortedMap <SubsetKeyDT_PR, EndUserCounter> m_aMapDT_PR = new CommonsTreeMap <> ();
-  private final ICommonsSortedMap <SubsetKeyEUC, EndUserCounter> m_aMapEUC = new CommonsTreeMap <> ();
-  private final ICommonsSortedMap <SubsetKeyDT_EUC, EndUserCounter> m_aMapDT_EUC = new CommonsTreeMap <> ();
-  private final ICommonsSortedMap <SubsetKeyDT_PR_EUC, EndUserCounter> m_aMapDT_PR_EUC = new CommonsTreeMap <> ();
+    SubsetCounters (@NonNull final EndUserCounter aDT_PR,
+                    @NonNull final EndUserCounter aEUC,
+                    @NonNull final EndUserCounter aDT_EUC)
+    {
+      m_aDT_PR = aDT_PR;
+      m_aEUC = aEUC;
+      m_aDT_EUC = aDT_EUC;
+    }
+
+    public void inc (final int nEndUserIndex, final int nFlag)
+    {
+      m_aDT_PR.inc (nEndUserIndex, nFlag);
+      m_aEUC.inc (nEndUserIndex, nFlag);
+      m_aDT_EUC.inc (nEndUserIndex, nFlag);
+      m_aDT_PR_EUC.inc (nEndUserIndex, nFlag);
+    }
+  }
+
+  // Maps each distinct end user ID to its index
+  private final ICommonsMap <String, Integer> m_aEndUserIndex = new CommonsHashMap <> ();
+
+  // Full-set counter
+  private final EndUserCounter m_aFullSet = new EndUserCounter ();
+
+  // Subset maps - sorted only when filling the report
+  private final ICommonsMap <SubsetKeyDT_PR, EndUserCounter> m_aMapDT_PR = new CommonsHashMap <> ();
+  private final ICommonsMap <SubsetKeyEUC, EndUserCounter> m_aMapEUC = new CommonsHashMap <> ();
+  private final ICommonsMap <SubsetKeyDT_EUC, EndUserCounter> m_aMapDT_EUC = new CommonsHashMap <> ();
+  private final ICommonsMap <SubsetKeyDT_PR_EUC, SubsetCounters> m_aMapDT_PR_EUC = new CommonsHashMap <> ();
 
   public EUSRReportingItemAccumulator ()
   {}
+
+  @NonNull
+  private SubsetCounters _createSubsetCounters (@NonNull final SubsetKeyDT_PR_EUC aKeyDT_PR_EUC)
+  {
+    final SubsetKeyDT_PR aKeyDT_PR = new SubsetKeyDT_PR (aKeyDT_PR_EUC.getDocTypeIDScheme (),
+                                                         aKeyDT_PR_EUC.getDocTypeIDValue (),
+                                                         aKeyDT_PR_EUC.getProcessIDScheme (),
+                                                         aKeyDT_PR_EUC.getProcessIDValue ());
+    final SubsetKeyEUC aKeyEUC = new SubsetKeyEUC (aKeyDT_PR_EUC.getEndUserCountryCode ());
+    final SubsetKeyDT_EUC aKeyDT_EUC = new SubsetKeyDT_EUC (aKeyDT_PR_EUC.getDocTypeIDScheme (),
+                                                            aKeyDT_PR_EUC.getDocTypeIDValue (),
+                                                            aKeyDT_PR_EUC.getEndUserCountryCode ());
+    return new SubsetCounters (m_aMapDT_PR.computeIfAbsent (aKeyDT_PR, x -> new EndUserCounter ()),
+                               m_aMapEUC.computeIfAbsent (aKeyEUC, x -> new EndUserCounter ()),
+                               m_aMapDT_EUC.computeIfAbsent (aKeyDT_EUC, x -> new EndUserCounter ()));
+  }
+
+  private int _getEndUserIndex (@NonNull final String sEndUserID)
+  {
+    Integer aIndex = m_aEndUserIndex.get (sEndUserID);
+    if (aIndex == null)
+    {
+      aIndex = Integer.valueOf (m_aEndUserIndex.size ());
+      m_aEndUserIndex.put (sEndUserID, aIndex);
+    }
+    return aIndex.intValue ();
+  }
 
   /**
    * Accept a single {@link PeppolReportingItem} and accumulate its data into the internal state.
@@ -94,33 +179,22 @@ public class EUSRReportingItemAccumulator
                                                                   aItem.getDocTypeIDScheme (),
                                                                   aItem.getDocTypeIDValue ()))
     {
-      final SubsetKeyDT_PR aKeyDT_PR = new SubsetKeyDT_PR (aItem.getDocTypeIDScheme (),
-                                                           aItem.getDocTypeIDValue (),
-                                                           aItem.getProcessIDScheme (),
-                                                           aItem.getProcessIDValue ());
-
-      final SubsetKeyEUC aKeyEUC = new SubsetKeyEUC (aItem.getEndUserCountryCode ());
-      final SubsetKeyDT_EUC aKeyDT_EUC = new SubsetKeyDT_EUC (aItem.getDocTypeIDScheme (),
-                                                              aItem.getDocTypeIDValue (),
-                                                              aItem.getEndUserCountryCode ());
       final SubsetKeyDT_PR_EUC aKeyDT_PR_EUC = new SubsetKeyDT_PR_EUC (aItem.getDocTypeIDScheme (),
                                                                        aItem.getDocTypeIDValue (),
                                                                        aItem.getProcessIDScheme (),
                                                                        aItem.getProcessIDValue (),
                                                                        aItem.getEndUserCountryCode ());
+      SubsetCounters aCounters = m_aMapDT_PR_EUC.get (aKeyDT_PR_EUC);
+      if (aCounters == null)
+      {
+        aCounters = _createSubsetCounters (aKeyDT_PR_EUC);
+        m_aMapDT_PR_EUC.put (aKeyDT_PR_EUC, aCounters);
+      }
 
-      final String sEndUserID = aItem.getEndUserID ();
-      final boolean bSending = aItem.isSending ();
-      m_aMapDT_PR.computeIfAbsent (aKeyDT_PR, x -> new EndUserCounter ()).inc (sEndUserID, bSending);
-      m_aMapEUC.computeIfAbsent (aKeyEUC, x -> new EndUserCounter ()).inc (sEndUserID, bSending);
-      m_aMapDT_EUC.computeIfAbsent (aKeyDT_EUC, x -> new EndUserCounter ()).inc (sEndUserID, bSending);
-      m_aMapDT_PR_EUC.computeIfAbsent (aKeyDT_PR_EUC, x -> new EndUserCounter ()).inc (sEndUserID, bSending);
-
-      if (bSending)
-        m_aSendingEndUsers.add (sEndUserID);
-      else
-        m_aReceivingEndUsers.add (sEndUserID);
-      m_aSendingOrReceivingEndUsers.add (sEndUserID);
+      final int nEndUserIndex = _getEndUserIndex (aItem.getEndUserID ());
+      final int nFlag = aItem.isSending () ? FLAG_SENDING : FLAG_RECEIVING;
+      aCounters.inc (nEndUserIndex, nFlag);
+      m_aFullSet.inc (nEndUserIndex, nFlag);
     }
   }
 
@@ -148,17 +222,14 @@ public class EUSRReportingItemAccumulator
     // Add full set
     {
       final FullSetType aFullSet = new FullSetType ();
-      aFullSet.setSendingEndUsers (BigHelper.toBigInteger (m_aSendingEndUsers.size ()));
-      aFullSet.setReceivingEndUsers (BigHelper.toBigInteger (m_aReceivingEndUsers.size ()));
-      aFullSet.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (m_aSendingOrReceivingEndUsers.size ()));
+      m_aFullSet.fillCounts (aFullSet);
       aReport.setFullSet (aFullSet);
     }
 
     // DT+PR subsets
-    for (final Map.Entry <SubsetKeyDT_PR, EndUserCounter> e : m_aMapDT_PR.entrySet ())
+    for (final Map.Entry <SubsetKeyDT_PR, EndUserCounter> e : new CommonsTreeMap <> (m_aMapDT_PR).entrySet ())
     {
       final SubsetKeyDT_PR aKey = e.getKey ();
-      final EndUserCounter aVal = e.getValue ();
 
       final SubsetType aSubset = new SubsetType ();
       aSubset.setType (SubsetKeyDT_PR.TYPE);
@@ -168,34 +239,28 @@ public class EUSRReportingItemAccumulator
       aSubset.addKey (_createSubsetKey (CEUSR.EUSR_METASCHEME_PR,
                                         aKey.getProcessIDScheme (),
                                         aKey.getProcessIDValue ()));
-      aSubset.setSendingEndUsers (BigHelper.toBigInteger (aVal.m_aSenders.size ()));
-      aSubset.setReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aReceivers.size ()));
-      aSubset.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aSendersOrReceivers.size ()));
+      e.getValue ().fillCounts (aSubset);
       aReport.addSubset (aSubset);
     }
 
     // EUC subsets
-    for (final Map.Entry <SubsetKeyEUC, EndUserCounter> e : m_aMapEUC.entrySet ())
+    for (final Map.Entry <SubsetKeyEUC, EndUserCounter> e : new CommonsTreeMap <> (m_aMapEUC).entrySet ())
     {
       final SubsetKeyEUC aKey = e.getKey ();
-      final EndUserCounter aVal = e.getValue ();
 
       final SubsetType aSubset = new SubsetType ();
       aSubset.setType (SubsetKeyEUC.TYPE);
       aSubset.addKey (_createSubsetKey (CEUSR.EUSR_METASCHEME_CC,
                                         CEUSR.EUSR_SCHEME_CC_END_USER_COUNTRY,
                                         aKey.getEndUserCountryCode ()));
-      aSubset.setSendingEndUsers (BigHelper.toBigInteger (aVal.m_aSenders.size ()));
-      aSubset.setReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aReceivers.size ()));
-      aSubset.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aSendersOrReceivers.size ()));
+      e.getValue ().fillCounts (aSubset);
       aReport.addSubset (aSubset);
     }
 
     // DT+EUC subsets
-    for (final Map.Entry <SubsetKeyDT_EUC, EndUserCounter> e : m_aMapDT_EUC.entrySet ())
+    for (final Map.Entry <SubsetKeyDT_EUC, EndUserCounter> e : new CommonsTreeMap <> (m_aMapDT_EUC).entrySet ())
     {
       final SubsetKeyDT_EUC aKey = e.getKey ();
-      final EndUserCounter aVal = e.getValue ();
 
       final SubsetType aSubset = new SubsetType ();
       aSubset.setType (SubsetKeyDT_EUC.TYPE);
@@ -205,17 +270,14 @@ public class EUSRReportingItemAccumulator
       aSubset.addKey (_createSubsetKey (CEUSR.EUSR_METASCHEME_CC,
                                         CEUSR.EUSR_SCHEME_CC_END_USER_COUNTRY,
                                         aKey.getEndUserCountryCode ()));
-      aSubset.setSendingEndUsers (BigHelper.toBigInteger (aVal.m_aSenders.size ()));
-      aSubset.setReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aReceivers.size ()));
-      aSubset.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aSendersOrReceivers.size ()));
+      e.getValue ().fillCounts (aSubset);
       aReport.addSubset (aSubset);
     }
 
     // DT+PR+EUC subsets
-    for (final Map.Entry <SubsetKeyDT_PR_EUC, EndUserCounter> e : m_aMapDT_PR_EUC.entrySet ())
+    for (final Map.Entry <SubsetKeyDT_PR_EUC, SubsetCounters> e : new CommonsTreeMap <> (m_aMapDT_PR_EUC).entrySet ())
     {
       final SubsetKeyDT_PR_EUC aKey = e.getKey ();
-      final EndUserCounter aVal = e.getValue ();
 
       final SubsetType aSubset = new SubsetType ();
       aSubset.setType (SubsetKeyDT_PR_EUC.TYPE);
@@ -228,9 +290,7 @@ public class EUSRReportingItemAccumulator
       aSubset.addKey (_createSubsetKey (CEUSR.EUSR_METASCHEME_CC,
                                         CEUSR.EUSR_SCHEME_CC_END_USER_COUNTRY,
                                         aKey.getEndUserCountryCode ()));
-      aSubset.setSendingEndUsers (BigHelper.toBigInteger (aVal.m_aSenders.size ()));
-      aSubset.setReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aReceivers.size ()));
-      aSubset.setSendingOrReceivingEndUsers (BigHelper.toBigInteger (aVal.m_aSendersOrReceivers.size ()));
+      e.getValue ().m_aDT_PR_EUC.fillCounts (aSubset);
       aReport.addSubset (aSubset);
     }
   }
