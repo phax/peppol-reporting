@@ -630,6 +630,8 @@ Note: all v1.x releases used the group ID `com.helger` only.
 # News and Noteworthy
 
 v5.0.1 - work in progress
+* Requires at least ph-commons 12.9.2
+* `PeppolReportingAPIVersion` now reads the version via `BuildVersionInfo` from ph-commons 12.9.2
 * (MongoDB) Added `MongoClientWrapper.getMongoClient ()` and `getDatabase ()`
 * (MongoDB) Added a `MongoClientWrapper` constructor that takes an existing `MongoClient`, which is not closed by the wrapper. See [#27](https://github.com/phax/peppol-reporting/issues/27)
 * Added the load test `LoadTestReportingItemAccumulator` for the TSR and EUSR accumulators and added sizing guidance to the README. See [#28](https://github.com/phax/peppol-reporting/issues/28)
