@@ -8,7 +8,7 @@
 <!-- ph-badge-end -->
 
 Peppol Reporting support library.
-Peppol Reporting is the process of collecting, aggregating and transmitting Peppol Reports to OpenPeppol. 
+Peppol Reporting is the process of collecting, aggregating and transmitting Peppol Reports to OpenPeppol.
 
 peppol-reporting is part of my Peppol solution stack. See https://github.com/phax/peppol for other components and libraries in that area.
 
@@ -629,23 +629,28 @@ Note: all v1.x releases used the group ID `com.helger` only.
 
 # News and Noteworthy
 
-v5.0.1 - work in progress
+v5.0.1 - 2026-12-16
 * Requires at least ph-commons 12.9.2
 * `PeppolReportingAPIVersion` now reads the version via `BuildVersionInfo` from ph-commons 12.9.2
 * (MongoDB) Added `MongoClientWrapper.getMongoClient ()` and `getDatabase ()`
-* (MongoDB) Added a `MongoClientWrapper` constructor that takes an existing `MongoClient`, which is not closed by the wrapper. See [#27](https://github.com/phax/peppol-reporting/issues/27)
-* Added the load test `LoadTestReportingItemAccumulator` for the TSR and EUSR accumulators and added sizing guidance to the README. See [#28](https://github.com/phax/peppol-reporting/issues/28)
-* `EUSRReportingItemAccumulator` now needs about 75% less heap and is about 2.5 times faster, by storing each end user ID only once and using int indices in the full set and the subsets. The created reports are unchanged
+* (MongoDB) Added a `MongoClientWrapper` constructor that takes an existing `MongoClient`, which is not closed by the wrapper.
+  See [#27](https://github.com/phax/peppol-reporting/issues/27)
+* Added the load test `LoadTestReportingItemAccumulator` for the TSR and EUSR accumulators and added sizing guidance to the README.
+  See [#28](https://github.com/phax/peppol-reporting/issues/28)
+* `EUSRReportingItemAccumulator` now needs about 75% less heap and is about 2.5 times faster, by storing each end user ID only once and using int indices in the full set and the subsets.
+  The created reports are unchanged
 
 v5.0.0 - 2026-11-28
-* The backends are now created by a factory: the new SPI interface `IPeppolReportingBackendProviderSPI` creates `IPeppolReportingBackend` instances via `PeppolReportingBackend.createBackend (IConfig)`, which must be closed after usage. This is incompatible for custom backend implementations
+* The backends are now created by a factory: the new SPI interface `IPeppolReportingBackendProviderSPI` creates `IPeppolReportingBackend` instances via `PeppolReportingBackend.createBackend (IConfig)`, which must be closed after usage.
+  This is incompatible for custom backend implementations
 * Added the configuration property `peppol.reporting.backend` to select the backend, if more than one is on the classpath
 * Reading reporting items moved to the separate interface `IPeppolReportingItemReader`, with `forEachReportingItem` as the method to implement and `iterateReportingItems` as default method
 * Added the abstract base classes `AbstractPeppolReportingBackend` and `AbstractPeppolReportingBackendWithReader` for backend implementations
 * Each backend submodule now contains a provider class (the previous `...SPI` class, keeping the configuration constants) and a backend class (e.g. `PeppolReportingBackendSql`)
 * Configuration errors when creating a backend are now reported as `PeppolReportingBackendException` instead of being only logged
 * Deprecated `IPeppolReportingBackendSPI`, `PeppolReportingBackend.getBackendService ()`, `setBackendService (...)`, `isBackendServiceConfigured ()` and `withBackendDo (...)` for removal - they still work on top of the new API
-* Every reporting item is now stored together with a unique item ID via `IPeppolReportingBackend.storeReportingItem (String, PeppolReportingItem)`. The variant without item ID is deprecated for removal and uses a random UUID
+* Every reporting item is now stored together with a unique item ID via `IPeppolReportingBackend.storeReportingItem (String, PeppolReportingItem)`.
+  The variant without item ID is deprecated for removal and uses a random UUID
 * Added the default method `IPeppolReportingBackend.storeReportingItems (List <PeppolReportingItemWithID>)`
 * (Redis) Renamed the method `createJedisPool` to `createRedisClient`
 * Added new submodule `peppol-reporting-backend-httpclient` that submits reporting items to a remote reporting collector via HTTP, with retries using exponential back-off and jitter
