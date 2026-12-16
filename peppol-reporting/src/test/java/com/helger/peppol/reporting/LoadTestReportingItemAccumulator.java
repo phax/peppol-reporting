@@ -27,6 +27,7 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.Locale;
 import java.util.Random;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Consumer;
 
 import org.jspecify.annotations.NonNull;
@@ -80,7 +81,8 @@ import com.helger.schematron.svrl.jaxb.SchematronOutputType;
  * skewed pool of 500 service providers. Each of them has one fixed country, used as the sender
  * country (C1) of received items.</li>
  * <li>Each end user ID is a new String instance per item (like an item read from a backend) and
- * looks like a participant identifier value (e.g. <code>0088:0000000012345</code>).</li>
+ * looks like a participant identifier value (e.g. <code>0088:0000000012345</code>). The same
+ * applies to the other service provider ID, the document type ID and the process ID.</li>
  * </ul>
  *
  * @author Philip Helger
@@ -214,6 +216,17 @@ public final class LoadTestReportingItemAccumulator
     return (int) (d * d * d * nCount);
   }
 
+  /**
+   * @param s
+   *        Source string. May not be <code>null</code>.
+   * @return A new String instance with the same content, like when reading from a backend.
+   */
+  @NonNull
+  private static String _newInstance (@NonNull final String s)
+  {
+    return new String (s.toCharArray ());
+  }
+
   @NonNull
   private static String _getEndUserID (final int nEndUser)
   {
@@ -270,15 +283,17 @@ public final class LoadTestReportingItemAccumulator
       final String sEndUserCountry = COUNTRY_MIX[aEndUserCountry[nEndUser]].m_sCountryCode;
       final DocTypeMix aDocType = DOC_TYPE_MIX[_pickWeighted (aRandom, aDocTypeWeights, nDocTypeTotalWeight)];
       final int nOtherSP = _pickSkewed (aRandom, OTHER_SP_COUNT);
-      final String sOtherSPID = aOtherSPIDs[nOtherSP];
+      final String sOtherSPID = _newInstance (aOtherSPIDs[nOtherSP]);
       final OffsetDateTime aExchangeDT = REPORTING_PERIOD.atDay (1 + i % nDaysOfMonth)
                                                          .atTime (i % 24, i % 60)
                                                          .atOffset (ZoneOffset.UTC);
 
       final PeppolReportingItem.Builder aBuilder = PeppolReportingItem.builder ()
                                                                       .exchangeDateTime (aExchangeDT)
-                                                                      .docTypeID (aDocType.m_eDocTypeID)
-                                                                      .processID (aDocType.m_eProcessID)
+                                                                      .docTypeIDScheme (_newInstance (aDocType.m_eDocTypeID.getScheme ()))
+                                                                      .docTypeIDValue (_newInstance (aDocType.m_eDocTypeID.getValue ()))
+                                                                      .processIDScheme (_newInstance (aDocType.m_eProcessID.getScheme ()))
+                                                                      .processIDValue (_newInstance (aDocType.m_eProcessID.getValue ()))
                                                                       .transportProtocolPeppolAS4v2 ()
                                                                       .endUserID (_getEndUserID (nEndUser));
       if (aRandom.nextBoolean ())
@@ -460,6 +475,13 @@ public final class LoadTestReportingItemAccumulator
                  nEndUserCount +
                  " distinct end users; max heap " +
                  _getMB (Runtime.getRuntime ().maxMemory ()));
+
+    // Item creation alone, to separate it from the accumulation time
+    final long nStart = System.nanoTime ();
+    final LongAdder aSum = new LongAdder ();
+    _forEachReportingItem (nItemCount, nEndUserCount, x -> aSum.add (x.getEndUserID ().length ()));
+    LOGGER.info ("Item creation only: " + _getMillis (nStart) + " ms (checksum " + aSum.sum () + ")");
+
     _runEUSR (nItemCount, nEndUserCount);
     _runTSR (nItemCount, nEndUserCount);
   }
