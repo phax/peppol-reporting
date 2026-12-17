@@ -657,6 +657,9 @@ v5.1.0 - work in progress
 * (SQL) Added the Flyway migration `V2`, which converts the MySQL table `peppol_reporting_item` to the character set `utf8mb4`, so that it no longer depends on the default collation of the database.
   For all other databases `V2` is empty.
   See [#30](https://github.com/phax/peppol-reporting/issues/30)
+* (SQL) The Flyway migration `V2` adds the generated primary key column `id` to the table `peppol_reporting_item` for all databases, because MySQL Group Replication (InnoDB Cluster) rejects writes to tables without a primary key.
+  On MySQL the table is rebuilt, which can take a while for a large table.
+  See [#31](https://github.com/phax/peppol-reporting/issues/31)
 
 v5.0.1 - 2026-12-16
 * Requires at least ph-commons 12.9.2

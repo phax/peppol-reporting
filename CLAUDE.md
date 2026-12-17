@@ -18,3 +18,6 @@
     database, so all of them must follow the same rule.
   - Background: phax/phoss-ap#151 (fixed by phoss-ap migration `V10`), issue #30 here (fixed by
     `V2__TableCharset-MySQL.sql`).
+- Every table has a primary key on every database (a generated surrogate key `id` if there is no natural one):
+  MySQL Group Replication (InnoDB Cluster) rejects writes to tables without one (`ERROR 3098`).
+  `peppol_reporting_item` got its key in `V2` (issue #31, phax/phoss-ap#153).

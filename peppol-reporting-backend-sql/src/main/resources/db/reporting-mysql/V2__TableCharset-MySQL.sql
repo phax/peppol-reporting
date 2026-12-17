@@ -23,4 +23,10 @@
 -- utf8mb4, on MySQL as well as on MariaDB.
 -- Every new MySQL table must be created with "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4".
 
-ALTER TABLE peppol_reporting_item CONVERT TO CHARACTER SET utf8mb4;
+-- Issue #31: add a generated primary key, because MySQL Group Replication (InnoDB Cluster) rejects
+-- writes to tables without one; existing rows get a value
+-- Both changes are done in one statement, so that the table is rebuilt only once.
+
+ALTER TABLE peppol_reporting_item
+  CONVERT TO CHARACTER SET utf8mb4,
+  ADD COLUMN id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST;
