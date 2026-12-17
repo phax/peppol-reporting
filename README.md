@@ -654,6 +654,9 @@ v5.1.0 - work in progress
 * Added `IPeppolReportingBackend.isReady (Duration)` to check if the backend can currently reach its storage, e.g. for readiness checks.
   Implemented for the SQL, MongoDB, Redis and CSV backends.
   See [#29](https://github.com/phax/peppol-reporting/issues/29)
+* (SQL) Added the Flyway migration `V2`, which converts the MySQL table `peppol_reporting_item` to the character set `utf8mb4`, so that it no longer depends on the default collation of the database.
+  For all other databases `V2` is empty.
+  See [#30](https://github.com/phax/peppol-reporting/issues/30)
 
 v5.0.1 - 2026-12-16
 * Requires at least ph-commons 12.9.2
