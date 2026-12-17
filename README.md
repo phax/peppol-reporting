@@ -158,6 +158,24 @@ try (final IPeppolReportingBackend aBackend = PeppolReportingBackend.createBacke
 
 Long-running applications create the backend once at startup and close it at shutdown. The backend is thread-safe.
 
+Since v5.1.0 `IPeppolReportingBackend.isReady (Duration)` tells whether the backend can currently reach its storage,
+e.g. for the readiness check of a load balancer. It never throws an exception and returns `false` after the backend
+was closed. The timeout bounds the calls of the backend where the client supports it; callers that need a hard limit
+have to enforce it themselves (e.g. by running the check in a separate thread). The checks reuse the existing connection
+pool or client:
+
+| Backend | Check |
+|---|---|
+| `sql` | Borrows a connection from the pool and calls `Connection.isValid` |
+| `mongodb` | Runs the `ping` command, bounded by the timeout |
+| `redis` | Sends `PING` - bounded by the timeouts of the Redis client |
+| `csv` | Checks that the CSV file is writable |
+| `inmemory` | Always ready |
+| `httpclient` | Always ready - there is no side-effect-free call on the collector |
+
+Custom backends based on `AbstractPeppolReportingBackend` override `isStorageReachable (Duration)`; the default
+implementation of both methods returns `true`.
+
 The backend is selected with the configuration property **`peppol.reporting.backend`** (since v5.0.0), which contains
 the ID of the backend (compared case-insensitively): `csv`, `httpclient`, `inmemory`, `mongodb`, `redis` or `sql`.
 It is only required if more than one backend submodule is on the classpath. If it is set but no backend with that ID
@@ -631,6 +649,11 @@ Usage as Maven BOM:
 Note: all v1.x releases used the group ID `com.helger` only.
 
 # News and Noteworthy
+
+v5.1.0 - work in progress
+* Added `IPeppolReportingBackend.isReady (Duration)` to check if the backend can currently reach its storage, e.g. for readiness checks.
+  Implemented for the SQL, MongoDB, Redis and CSV backends.
+  See [#29](https://github.com/phax/peppol-reporting/issues/29)
 
 v5.0.1 - 2026-12-16
 * Requires at least ph-commons 12.9.2

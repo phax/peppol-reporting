@@ -16,7 +16,9 @@
  */
 package com.helger.peppol.reporting.backend.mongodb;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import org.bson.Document;
@@ -140,6 +142,23 @@ public class PeppolReportingBackendMongoDB extends AbstractPeppolReportingBacken
     validateDateRange (aStartDateIncl, aEndDateIncl);
     checkNotClosed ();
     return _findReportingItems (aStartDateIncl, aEndDateIncl);
+  }
+
+  /**
+   * Send a <code>ping</code> command to the database. The timeout is applied to the call via
+   * {@link com.mongodb.client.MongoDatabase#withTimeout(long, TimeUnit)} and also bounds the server
+   * selection. Note: the cluster listener behind {@link MongoClientWrapper#isDBWritable()} is not
+   * used, because it only knows the state of the last cluster event.
+   */
+  @Override
+  protected boolean isStorageReachable (@NonNull final Duration aTimeout)
+  {
+    // A timeout of 0 means "infinite" for MongoDB
+    final long nTimeoutMillis = Math.max (1, aTimeout.toMillis ());
+    final Document aResult = m_aClientWrapper.getDatabase ()
+                                             .withTimeout (nTimeoutMillis, TimeUnit.MILLISECONDS)
+                                             .runCommand (new Document ("ping", Integer.valueOf (1)));
+    return aResult.get ("ok") instanceof final Number aOK && aOK.doubleValue () == 1;
   }
 
   @Override

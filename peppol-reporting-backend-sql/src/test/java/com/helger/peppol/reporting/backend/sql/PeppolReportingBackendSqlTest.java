@@ -16,8 +16,10 @@
  */
 package com.helger.peppol.reporting.backend.sql;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.fail;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -58,6 +60,28 @@ public final class PeppolReportingBackendSqlTest
       {
         // Expected: callers must not create a report from missing query results.
       }
+    }
+  }
+
+  @Test
+  public void testNotReadyIfDatabaseIsNotReachable () throws Exception
+  {
+    // Nothing listens on port 1, so the connection is refused immediately
+    final Map <String, String> aSettings = Map.of ("peppol.reporting.jdbc.database-type",
+                                                   "postgresql",
+                                                   "peppol.reporting.jdbc.driver",
+                                                   "org.postgresql.Driver",
+                                                   "peppol.reporting.jdbc.url",
+                                                   "jdbc:postgresql://localhost:1/peppol-db",
+                                                   "peppol.reporting.jdbc.user",
+                                                   "peppol",
+                                                   "peppol.reporting.jdbc.password",
+                                                   "peppol",
+                                                   "peppol.reporting.flyway.enabled",
+                                                   "false");
+    try (final PeppolReportingBackendSql aBackend = new PeppolReportingBackendSqlSPI ().createBackend (new Config (new ConfigurationSourceFunction (aSettings::get))))
+    {
+      assertFalse (aBackend.isReady (Duration.ofSeconds (2)));
     }
   }
 }

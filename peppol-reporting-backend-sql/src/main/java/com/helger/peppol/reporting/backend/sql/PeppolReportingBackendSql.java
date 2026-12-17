@@ -17,6 +17,8 @@
 package com.helger.peppol.reporting.backend.sql;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.function.Consumer;
 
@@ -183,6 +185,22 @@ public class PeppolReportingBackendSql extends AbstractPeppolReportingBackendWit
       throw aConsumerEx.get ();
     if (eSuccess.isFailure ())
       throw new PeppolReportingBackendException ("Failed to query Peppol Reporting items from SQL DB");
+  }
+
+  /**
+   * Borrow a connection from the existing pool and check it with
+   * {@link Connection#isValid(int)}. This also detects a pooled connection whose database went
+   * away after it was pooled. Borrowing may take longer than the timeout, if a new physical
+   * connection needs to be opened or if the pool is exhausted.
+   */
+  @Override
+  protected boolean isStorageReachable (@NonNull final Duration aTimeout) throws Exception
+  {
+    final int nTimeoutSecs = (int) Math.min (Integer.MAX_VALUE, Math.max (1, aTimeout.toSeconds ()));
+    try (final Connection aConnection = m_aDSP.getDataSource ().getConnection ())
+    {
+      return aConnection.isValid (nTimeoutSecs);
+    }
   }
 
   @Override

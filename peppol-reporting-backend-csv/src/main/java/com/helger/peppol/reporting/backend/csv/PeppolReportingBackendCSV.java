@@ -21,6 +21,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
@@ -215,6 +216,15 @@ public class PeppolReportingBackendCSV extends AbstractPeppolReportingBackendWit
                     " matching documents in CSV '" +
                     m_aCSVFile.getAbsolutePath () +
                     "'");
+  }
+
+  /**
+   * There is no remote storage, so only check that the CSV file is writable.
+   */
+  @Override
+  protected boolean isStorageReachable (@NonNull final Duration aTimeout)
+  {
+    return m_aCSVFile.canWrite ();
   }
 
   @Override

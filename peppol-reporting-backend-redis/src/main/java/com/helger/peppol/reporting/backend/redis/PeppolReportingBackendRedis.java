@@ -16,6 +16,7 @@
  */
 package com.helger.peppol.reporting.backend.redis;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -127,6 +128,16 @@ public class PeppolReportingBackendRedis extends AbstractPeppolReportingBackendW
 
     if (LOGGER.isDebugEnabled ())
       LOGGER.debug ("Found a total of " + nCounter + " matching documents in Redis");
+  }
+
+  /**
+   * Send a <code>PING</code> command via the existing connection pool. The duration of the call is
+   * bounded by the timeouts configured for the Redis client and not by the provided timeout.
+   */
+  @Override
+  protected boolean isStorageReachable (@NonNull final Duration aTimeout)
+  {
+    return "PONG".equals (m_aRedisClient.ping ());
   }
 
   @Override

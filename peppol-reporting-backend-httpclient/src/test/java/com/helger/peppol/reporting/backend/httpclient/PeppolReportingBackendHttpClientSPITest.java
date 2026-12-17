@@ -256,6 +256,16 @@ public final class PeppolReportingBackendHttpClientSPITest
   }
 
   @Test
+  public void testIsReady ()
+  {
+    _init (_createSettings ());
+    // There is no check against the collector
+    assertTrue (m_aBackend.isReady (Duration.ofSeconds (1)));
+    m_aBackend.close ();
+    assertFalse (m_aBackend.isReady (Duration.ofSeconds (1)));
+  }
+
+  @Test
   public void testClosed () throws Exception
   {
     _init (_createSettings ());

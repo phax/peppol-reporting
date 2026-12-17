@@ -16,6 +16,7 @@
  */
 package com.helger.peppol.reporting.api.backend;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -105,6 +106,27 @@ public interface IPeppolReportingBackend extends IHasDisplayName, AutoCloseable
     ValueEnforcer.notNullNoNullValue (aReportingItems, "ReportingItems");
     for (final PeppolReportingItemWithID aReportingItem : aReportingItems)
       storeReportingItem (aReportingItem.getItemID (), aReportingItem.getReportingItem ());
+  }
+
+  /**
+   * Check if the backend can currently reach its storage. This is e.g. meant for readiness checks
+   * of load balancers. Apart from the validation of the argument it must not throw an exception.
+   * The default implementation always returns <code>true</code>, so that existing backends stay
+   * compatible.
+   *
+   * @param aTimeout
+   *        The maximum duration the check should take. May not be <code>null</code>. Backends use
+   *        it to bound their own calls where the underlying client supports it. Callers that need a
+   *        hard limit still have to enforce it themselves (e.g. by running the check in a separate
+   *        thread).
+   * @return <code>true</code> if the storage is reachable, <code>false</code> if it is not or if
+   *         the backend is already closed.
+   * @since 5.1.0
+   */
+  default boolean isReady (@NonNull final Duration aTimeout)
+  {
+    ValueEnforcer.notNull (aTimeout, "Timeout");
+    return true;
   }
 
   /**

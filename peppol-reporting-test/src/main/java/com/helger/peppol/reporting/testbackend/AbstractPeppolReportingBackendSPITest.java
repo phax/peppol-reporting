@@ -23,6 +23,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Locale;
@@ -220,6 +221,22 @@ public abstract class AbstractPeppolReportingBackendSPITest
   {
     m_aBackend.close ();
     m_aBackend.close ();
+  }
+
+  @Test
+  public void testIsReady ()
+  {
+    // setUp ensured that the storage is reachable
+    assertTrue (m_aBackend.isReady (Duration.ofSeconds (5)));
+    // Also with a timeout below the granularity of the backends
+    assertTrue (m_aBackend.isReady (Duration.ofMillis (500)));
+  }
+
+  @Test
+  public void testIsReadyAfterClose ()
+  {
+    m_aBackend.close ();
+    assertFalse (m_aBackend.isReady (Duration.ofSeconds (5)));
   }
 
   @Test

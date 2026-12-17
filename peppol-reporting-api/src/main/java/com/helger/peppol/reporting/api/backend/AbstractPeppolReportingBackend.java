@@ -16,6 +16,7 @@
  */
 package com.helger.peppol.reporting.api.backend;
 
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.jspecify.annotations.NonNull;
@@ -119,6 +120,51 @@ public abstract class AbstractPeppolReportingBackend implements IPeppolReporting
                    CIdentifier.getURIEncoded (aReportingItem.getDocTypeIDScheme (),
                                               aReportingItem.getDocTypeIDValue ()) +
                    ")");
+    }
+  }
+
+  /**
+   * Check if the storage of the backend is currently reachable. Called by
+   * {@link #isReady(Duration)} only if the backend is not closed. Exceptions thrown by this method
+   * are treated as "not reachable". The default implementation always returns <code>true</code>.
+   *
+   * @param aTimeout
+   *        The maximum duration the check should take. Never <code>null</code>.
+   * @return <code>true</code> if the storage is reachable, <code>false</code> if not.
+   * @throws Exception
+   *         In case the storage cannot be reached
+   * @since 5.1.0
+   */
+  @OverrideOnDemand
+  protected boolean isStorageReachable (@NonNull final Duration aTimeout) throws Exception
+  {
+    return true;
+  }
+
+  public final boolean isReady (@NonNull final Duration aTimeout)
+  {
+    ValueEnforcer.notNull (aTimeout, "Timeout");
+
+    if (isClosed ())
+      return false;
+
+    try
+    {
+      final boolean bReachable = isStorageReachable (aTimeout);
+      if (!bReachable && LOGGER.isDebugEnabled ())
+        LOGGER.debug ("The storage of the Peppol Reporting " + m_sDisplayName + " backend is not reachable");
+      return bReachable;
+    }
+    catch (final Exception ex)
+    {
+      if (LOGGER.isDebugEnabled ())
+        LOGGER.debug ("The storage of the Peppol Reporting " +
+                      m_sDisplayName +
+                      " backend is not reachable: " +
+                      ex.getClass ().getName () +
+                      " - " +
+                      ex.getMessage ());
+      return false;
     }
   }
 
