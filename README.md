@@ -1,8 +1,7 @@
 # peppol-reporting
 
 <!-- ph-badge-start -->
-[![Sonatype Central](https://maven-badges.sml.io/sonatype-central/com.helger.peppol/peppol-reporting-parent-pom/badge.svg)](https://maven-badges.sml.io/sonatype-central/com.helger.peppol/peppol-reporting-parent-pom/)
-[![javadoc](https://javadoc.io/badge2/com.helger.peppol/peppol-reporting-testfiles/javadoc.svg)](https://javadoc.io/doc/com.helger.peppol/peppol-reporting-testfiles)
+[![Sonatype Central](https://maven-badges.sml.io/sonatype-central/com.helger.peppol/peppol-reporting-parent-pom/badge.svg)](https://maven-badges.sml.io/sonatype-central/com.helger.peppol/peppol-reporting-parent-pom/) [![javadoc](https://javadoc.io/badge2/com.helger.peppol/peppol-reporting-testfiles/javadoc.svg)](https://javadoc.io/doc/com.helger.peppol/peppol-reporting-testfiles)
 
 > If this project saved you some time or made your day a little easier, a star would mean a lot — it helps others find it too.
 <!-- ph-badge-end -->
@@ -10,18 +9,19 @@
 Peppol Reporting support library.
 Peppol Reporting is the process of collecting, aggregating and transmitting Peppol Reports to OpenPeppol.
 
-peppol-reporting is part of my Peppol solution stack. See https://github.com/phax/peppol for other components and libraries in that area.
+peppol-reporting is part of my Peppol solution stack.
+See https://github.com/phax/peppol for other components and libraries in that area.
 
 This library supports the following reports:
 * Peppol Transaction Statistics Report 1.0.1 (March 2023)
     * Specification link: https://docs.peppol.eu/edelivery/specs/reporting/tsr/
 * Peppol End User Statistics Report 1.1.0 (June 2023)
     * Specification link: https://docs.peppol.eu/edelivery/specs/reporting/eusr/
-* OpenPeppol Operational Guideline for Reporting implementation: https://docs.peppol.eu/edelivery/ 
+* OpenPeppol Operational Guideline for Reporting implementation: https://docs.peppol.eu/edelivery/
 
 This library does not deal with the transmission of Reports.
 That needs to be done with [phase4](https://github.com/phax/phase4) or another AS4 solution.
-See the [phase4 Wiki](https://github.com/phax/phase4/wiki/Profile-Peppol#special-handling-for-peppol-reporting) for detailed guidance on integration with this project. 
+See the [phase4 Wiki](https://github.com/phax/phase4/wiki/Profile-Peppol#special-handling-for-peppol-reporting) for detailed guidance on integration with this project.
 
 This library requires Java 17 and Maven to build.
 
@@ -51,7 +51,7 @@ Each `PeppolReportingItem` consists of the following elements:
 * `EReportingDirection m_eDirection` - direction of the exchange; for TSR and EUSR
 * `String m_sC2ID` - Peppol Seat ID of C2; for TSR only
 * `String m_sC3ID` - Peppol Seat ID of C3; for TSR only
-* `String m_sDocTypeIDScheme` and `String m_sDocTypeIDValue` - Document Type ID of the exchange; for TSR and EUSR 
+* `String m_sDocTypeIDScheme` and `String m_sDocTypeIDValue` - Document Type ID of the exchange; for TSR and EUSR
 * `String m_sProcessIDScheme` and `String m_sProcessIDValue` - Process ID of the exchange; for TSR and EUSR
 * `String m_sTransportProtocol` - the transport protocol used; for TSR only
 * `String m_sC1CountryCode` - the country code of C1; for TSR and EUSR
@@ -62,17 +62,16 @@ To facilitate this collection, the submodule `peppol-reporting-api` exists.
 
 ### JSON serialization
 
-To transfer `PeppolReportingItem` objects over the wire, the class `PeppolReportingJsonHelper` (in the submodule
-`peppol-reporting-api`) provides a default JSON serialization:
+To transfer `PeppolReportingItem` objects over the wire, the class `PeppolReportingJsonHelper` (in the submodule `peppol-reporting-api`) provides a default JSON serialization:
 
 ```java
 final String sJson = PeppolReportingJsonHelper.toJsonString (aReportingItem);
 final PeppolReportingItem aReadBack = PeppolReportingJsonHelper.toDomain (sJson);
 ```
 
-Each created JSON object contains the field `version` with the value `1`, so that the layout can be extended in a
-backwards compatible way later on. Reading a JSON object with an unsupported layout version throws an
-`IllegalArgumentException`. An example serialization looks like this:
+Each created JSON object contains the field `version` with the value `1`, so that the layout can be extended in a backwards compatible way later on.
+Reading a JSON object with an unsupported layout version throws an `IllegalArgumentException`.
+An example serialization looks like this:
 
 ```json
 {
@@ -95,21 +94,16 @@ The field `c4cc` is only present for received messages.
 
 ### Envelope for remote collectors
 
-To submit `PeppolReportingItem` objects to a remote reporting collector (e.g. in a setup with multiple Access Point
-deployments and one central collector that creates and sends the reports), the package
-`com.helger.peppol.reporting.api.envelope` (in the submodule `peppol-reporting-api`, since v5.0.0) contains:
-* `PeppolReportingEnvelope` - the Seat ID of the reporting service provider, the stable ID of the sending Access Point
-  deployment (source ID, max. 64 characters - a UUID is recommended) and between 1 and 100 reporting items.
-  Each item is a `PeppolReportingItemWithID`, combining a `PeppolReportingItem` with a unique item ID of max. 64
-  characters (e.g. the transaction ID of the Access Point). The item ID must stay the same when an item is submitted
-  again, so that the collector can ignore duplicates based on source ID and item ID.
+To submit `PeppolReportingItem` objects to a remote reporting collector (e.g. in a setup with multiple Access Point deployments and one central collector that creates and sends the reports), the package `com.helger.peppol.reporting.api.envelope` (in the submodule `peppol-reporting-api`, since v5.0.0) contains:
+* `PeppolReportingEnvelope` - the Seat ID of the reporting service provider, the stable ID of the sending Access Point deployment (source ID, max. 64 characters - a UUID is recommended) and between 1 and 100 reporting items.
+  Each item is a `PeppolReportingItemWithID`, combining a `PeppolReportingItem` with a unique item ID of max. 64 characters (e.g. the transaction ID of the Access Point).
+  The item ID must stay the same when an item is submitted again, so that the collector can ignore duplicates based on source ID and item ID.
 * `PeppolReportingEnvelopeJsonHelper` - the JSON serialization of the envelope
-* `PeppolReportingSubmissionResponse` and `PeppolReportingSubmissionResponseJsonHelper` - the response of the
-  collector: an envelope is accepted or rejected as a whole. A rejected envelope lists the invalid items with a reason,
-  so that the sender can set them aside and submit the remaining items again.
+* `PeppolReportingSubmissionResponse` and `PeppolReportingSubmissionResponseJsonHelper` - the response of the collector: an envelope is accepted or rejected as a whole.
+  A rejected envelope lists the invalid items with a reason, so that the sender can set them aside and submit the remaining items again.
 
-Each envelope and each response contains its own field `version` with the value `1`, independent of the `version`
-contained in each reporting item. Reading an unsupported version throws an `IllegalArgumentException`.
+Each envelope and each response contains its own field `version` with the value `1`, independent of the `version` contained in each reporting item.
+Reading an unsupported version throws an `IllegalArgumentException`.
 An example envelope looks like this (the item is shortened):
 
 ```json
@@ -140,9 +134,9 @@ The created reporting item must be stored somewhere, to be able to retrieve them
 This project comes with different backends for storing `PeppolReportingItem` objects, each in a separate submodule.
 Each submodule is described below.
 
-To choose a submodule, it needs to be added as a Maven dependency. Each submodule registers an
-`IPeppolReportingBackendProviderSPI` via SPI. `PeppolReportingBackend.createBackend (IConfig)` selects the provider and
-creates the backend, which must be closed after usage:
+To choose a submodule, it needs to be added as a Maven dependency.
+Each submodule registers an `IPeppolReportingBackendProviderSPI` via SPI.
+`PeppolReportingBackend.createBackend (IConfig)` selects the provider and creates the backend, which must be closed after usage:
 
 ```java
 try (final IPeppolReportingBackend aBackend = PeppolReportingBackend.createBackend (aConfig))
@@ -156,13 +150,13 @@ try (final IPeppolReportingBackend aBackend = PeppolReportingBackend.createBacke
 }
 ```
 
-Long-running applications create the backend once at startup and close it at shutdown. The backend is thread-safe.
+Long-running applications create the backend once at startup and close it at shutdown.
+The backend is thread-safe.
 
-Since v5.1.0 `IPeppolReportingBackend.isReady (Duration)` tells whether the backend can currently reach its storage,
-e.g. for the readiness check of a load balancer. It never throws an exception and returns `false` after the backend
-was closed. The timeout bounds the calls of the backend where the client supports it; callers that need a hard limit
-have to enforce it themselves (e.g. by running the check in a separate thread). The checks reuse the existing connection
-pool or client:
+Since v5.1.0 `IPeppolReportingBackend.isReady (Duration)` tells whether the backend can currently reach its storage, e.g. for the readiness check of a load balancer.
+It never throws an exception and returns `false` after the backend was closed.
+The timeout bounds the calls of the backend where the client supports it; callers that need a hard limit have to enforce it themselves (e.g. by running the check in a separate thread).
+The checks reuse the existing connection pool or client:
 
 | Backend | Check |
 |---|---|
@@ -173,29 +167,23 @@ pool or client:
 | `inmemory` | Always ready |
 | `httpclient` | Always ready - there is no side-effect-free call on the collector |
 
-Custom backends based on `AbstractPeppolReportingBackend` override `isStorageReachable (Duration)`; the default
-implementation of both methods returns `true`.
+Custom backends based on `AbstractPeppolReportingBackend` override `isStorageReachable (Duration)`; the default implementation of both methods returns `true`.
 
-The backend is selected with the configuration property **`peppol.reporting.backend`** (since v5.0.0), which contains
-the ID of the backend (compared case-insensitively): `csv`, `httpclient`, `inmemory`, `mongodb`, `redis` or `sql`.
-It is only required if more than one backend submodule is on the classpath. If it is set but no backend with that ID
-is found, or if it is not set and more than one backend is found, `createBackend` throws an exception.
+The backend is selected with the configuration property **`peppol.reporting.backend`** (since v5.0.0), which contains the ID of the backend (compared case-insensitively): `csv`, `httpclient`, `inmemory`, `mongodb`, `redis` or `sql`.
+It is only required if more than one backend submodule is on the classpath.
+If it is set but no backend with that ID is found, or if it is not set and more than one backend is found, `createBackend` throws an exception.
 
-Every reporting item is stored together with a unique item ID (since v5.0.0). Callers should pass a stable item ID
-(e.g. the transaction ID), so that the same item stored again can be detected as a duplicate. The deprecated
-`storeReportingItem (PeppolReportingItem)` uses a new random UUID on every call. The local backends currently accept the
-item ID but don't store it.
+Every reporting item is stored together with a unique item ID (since v5.0.0).
+Callers should pass a stable item ID (e.g. the transaction ID), so that the same item stored again can be detected as a duplicate.
+The deprecated `storeReportingItem (PeppolReportingItem)` uses a new random UUID on every call.
+The local backends currently accept the item ID but don't store it.
 
-Alternatively you can implement your own Reporting backend, by implementing the SPI interface
-`com.helger.peppol.reporting.api.backend.IPeppolReportingBackendProviderSPI` defined in the `peppol-reporting-api`
-submodule. The abstract base classes `AbstractPeppolReportingBackend` and `AbstractPeppolReportingBackendWithReader`
-already validate the arguments, skip non-eligible document types and reject calls after closing.
+Alternatively you can implement your own Reporting backend, by implementing the SPI interface `com.helger.peppol.reporting.api.backend.IPeppolReportingBackendProviderSPI` defined in the `peppol-reporting-api` submodule.
+The abstract base classes `AbstractPeppolReportingBackend` and `AbstractPeppolReportingBackendWithReader` already validate the arguments, skip non-eligible document types and reject calls after closing.
 
-The API before v5.0.0 (`IPeppolReportingBackendSPI`, `PeppolReportingBackend.getBackendService ()`,
-`PeppolReportingBackend.withBackendDo (...)`) is still available but deprecated for removal. It works on top of the new
-API and also uses the configuration property `peppol.reporting.backend`. Custom implementations of
-`IPeppolReportingBackendSPI` are no longer loaded via SPI, but can still be set with
-`PeppolReportingBackend.setBackendService (...)`.
+The API before v5.0.0 (`IPeppolReportingBackendSPI`, `PeppolReportingBackend.getBackendService ()`, `PeppolReportingBackend.withBackendDo (...)`) is still available but deprecated for removal.
+It works on top of the new API and also uses the configuration property `peppol.reporting.backend`.
+Custom implementations of `IPeppolReportingBackendSPI` are no longer loaded via SPI, but can still be set with `PeppolReportingBackend.setBackendService (...)`.
 
 ### Storage in MongoDB
 
@@ -205,21 +193,20 @@ This submodule was introduced in version 2.1.0.
 It creates one collection called: `reporting-items`
 
 It supports the following configuration properties:
-* **`peppol.reporting.mongodb.connectionstring`**: the connection string to use to connect to MongoDB  
-* **`peppol.reporting.mongodb.dbname`**: the MongoDB database name to use  
-* **`peppol.reporting.mongodb.collection`** (since v2.2.1): the MongoDB collection name to use. Defaults to `reporting-items`.
+* **`peppol.reporting.mongodb.connectionstring`**: the connection string to use to connect to MongoDB
+* **`peppol.reporting.mongodb.dbname`**: the MongoDB database name to use
+* **`peppol.reporting.mongodb.collection`** (since v2.2.1): the MongoDB collection name to use.
+  Defaults to `reporting-items`.
 
-The class `MongoClientWrapper` either creates its own `MongoClient` from the connection string, or (since v5.0.1)
-uses an existing `MongoClient` together with a database name.
-An existing client is not closed by `MongoClientWrapper.close ()`, so an application can share one client
-(including `ClientSession` based transactions) between the reporting items and its own collections.
+The class `MongoClientWrapper` either creates its own `MongoClient` from the connection string, or (since v5.0.1) uses an existing `MongoClient` together with a database name.
+An existing client is not closed by `MongoClientWrapper.close ()`, so an application can share one client (including `ClientSession` based transactions) between the reporting items and its own collections.
 The client and the database are available via `getMongoClient ()` and `getDatabase ()`.
-To use an existing client with the backend, override `createClientWrapper (IConfig)` in a subclass of
-`PeppolReportingBackendMongoDBSPI`.
+To use an existing client with the backend, override `createClientWrapper (IConfig)` in a subclass of `PeppolReportingBackendMongoDBSPI`.
 
 ### Storage in Redis
 
-Submodule `peppol-reporting-backend-redis` stores data in Redis. Make sure you use persistent storage for this one.
+Submodule `peppol-reporting-backend-redis` stores data in Redis.
+Make sure you use persistent storage for this one.
 This submodule was introduced in version 2.1.0.
 
 The used Redis keys are:
@@ -240,9 +227,12 @@ This submodule was introduced in version 2.2.4.
 
 It supports the following configuration properties:
 * **`peppol.reporting.csv.filename`**: the CSV filename to store the entries in
-* **`peppol.reporting.csv.separator-char`** (optional): the CSV cell separator character to use. The default is `,`
-* **`peppol.reporting.csv.quote-char`** (optional): the CSV quote character to use. The default is `"`
-* **`peppol.reporting.csv.escape-char`** (optional): the CSV escape character to use. The default is `\`
+* **`peppol.reporting.csv.separator-char`** (optional): the CSV cell separator character to use.
+  The default is `,`
+* **`peppol.reporting.csv.quote-char`** (optional): the CSV quote character to use.
+  The default is `"`
+* **`peppol.reporting.csv.escape-char`** (optional): the CSV escape character to use.
+  The default is `\`
 
 ### Storage in SQL databases
 
@@ -250,17 +240,25 @@ Submodule `peppol-reporting-backend-sql` stores data in relational databases.
 This submodule was introduced in version 3.0.1.
 
 It supports the following configuration properties:
-* **`peppol.reporting.jdbc.database-type`**: the SQL database type to operate on. Currently supported are `postgresql`, `mysql`, `sqlserver`, `db2` and `oracle`. The value is case-insensitive.
-* **`peppol.reporting.jdbc.driver`**: contains the fully qualified class name of the JDBC driver to be used. E.g. `org.postgresql.Driver` for PostgreSQL, `com.mysql.cj.jdbc.Driver` for MySQL, `com.microsoft.sqlserver.jdbc.SQLServerDriver` for SQL Server, `com.ibm.db2.jcc.DB2Driver` for DB2 or `oracle.jdbc.OracleDriver` for Oracle
+* **`peppol.reporting.jdbc.database-type`**: the SQL database type to operate on.
+  Currently supported are `postgresql`, `mysql`, `sqlserver`, `db2` and `oracle`.
+  The value is case-insensitive.
+* **`peppol.reporting.jdbc.driver`**: contains the fully qualified class name of the JDBC driver to be used.
+  E.g. `org.postgresql.Driver` for PostgreSQL, `com.mysql.cj.jdbc.Driver` for MySQL, `com.microsoft.sqlserver.jdbc.SQLServerDriver` for SQL Server, `com.ibm.db2.jcc.DB2Driver` for DB2 or `oracle.jdbc.OracleDriver` for Oracle
 * **`peppol.reporting.jdbc.url`**: contains the full JDBC connection URL to connect to the database
 * **`peppol.reporting.jdbc.user`** (optional): the database username to use
 * **`peppol.reporting.jdbc.password`** (optional): the database password to use
 * **`peppol.reporting.jdbc.schema`** (optional): the database schema to use
-* **`peppol.reporting.jdbc.execution-time-warning.enabled`** (optional):  if `true` enables warning logging if an SQL command takes too long to execute. Defaults to `true`.
-* **`peppol.reporting.jdbc.execution-time-warning.ms`** (optional): the number of milliseconds after the which an SQL execution will trigger an execution time warning. Defaults to `1000` which is one second.
-* **`peppol.reporting.jdbc.debug.connections`** (optional):  if `true` enables logging of SQL connection handling. Defaults to `false`.
-* **`peppol.reporting.jdbc.debug.transactions`** (optional): if `true` enables logging of SQL transactions. Defaults to `false`. 
-* **`peppol.reporting.jdbc.debug.sql`** (optional): if `true` enables logging of SQL statements. Defaults to `false`.
+* **`peppol.reporting.jdbc.execution-time-warning.enabled`** (optional): if `true` enables warning logging if an SQL command takes too long to execute.
+  Defaults to `true`.
+* **`peppol.reporting.jdbc.execution-time-warning.ms`** (optional): the number of milliseconds after the which an SQL execution will trigger an execution time warning.
+  Defaults to `1000` which is one second.
+* **`peppol.reporting.jdbc.debug.connections`** (optional): if `true` enables logging of SQL connection handling.
+  Defaults to `false`.
+* **`peppol.reporting.jdbc.debug.transactions`** (optional): if `true` enables logging of SQL transactions.
+  Defaults to `false`.
+* **`peppol.reporting.jdbc.debug.sql`** (optional): if `true` enables logging of SQL statements.
+  Defaults to `false`.
 
 For MySQL and MariaDB, create the database with the character set `utf8mb4`, e.g. `CREATE DATABASE peppol_reporting DEFAULT CHARACTER SET utf8mb4;`.
 Do not specify an explicit collation, so that the default collation of `utf8mb4` is used.
@@ -270,15 +268,24 @@ Database change management is done with the Open Source version of Flyway.
 All the Flyway DDL scripts are available in the folder https://github.com/phax/peppol-reporting/tree/main/peppol-reporting-backend-sql/src/main/resources/db
 
 It can be configured as followed:
-* **`peppol.reporting.flyway.enabled`**: `true` if Flyway should be enabled, `false` if not. Defaults to `true`.
-* **`peppol.reporting.flyway.jdbc.url`** (optional): allows a specific JDBC URL for usage with Flyway. If none is provided, the value of `peppol.reporting.jdbc.url` is used instead.
-* **`peppol.reporting.flyway.jdbc.user`** (optional): allows a specific JDBC username for usage with Flyway. If none is provided, the value of `peppol.reporting.jdbc.user` is used instead.
-* **`peppol.reporting.flyway.jdbc.password`** (optional): allows a specific JDBC password for usage with Flyway. If none is provided, the value of `peppol.reporting.jdbc.password` is used instead.
-* **`peppol.reporting.flyway.jdbc.schema-create`** (optional): `true` if the DB schema as defined in `peppol.reporting.jdbc.schema` should be automatically created by Flyway. Defaults to `false`.
-* **`peppol.reporting.flyway.baseline.version`** (optional): the Flyway baseline version to use. Defaults to `0`.
-* **`peppol.reporting.flyway.history-table`** (since v4.1.3; optional): the name of the Flyway history table. Defaults to `flyway_schema_history`.
-* **`peppol.reporting.flyway.debug-mode`** (since v4.1.3; optional): `true` to enable Flyway debug mode. Defaults to `false`.
-* **`peppol.reporting.flyway.repair-mode`** (since v4.1.3; optional): `true` to enable Flyway repair mode. Defaults to `false`.
+* **`peppol.reporting.flyway.enabled`**: `true` if Flyway should be enabled, `false` if not.
+  Defaults to `true`.
+* **`peppol.reporting.flyway.jdbc.url`** (optional): allows a specific JDBC URL for usage with Flyway.
+  If none is provided, the value of `peppol.reporting.jdbc.url` is used instead.
+* **`peppol.reporting.flyway.jdbc.user`** (optional): allows a specific JDBC username for usage with Flyway.
+  If none is provided, the value of `peppol.reporting.jdbc.user` is used instead.
+* **`peppol.reporting.flyway.jdbc.password`** (optional): allows a specific JDBC password for usage with Flyway.
+  If none is provided, the value of `peppol.reporting.jdbc.password` is used instead.
+* **`peppol.reporting.flyway.jdbc.schema-create`** (optional): `true` if the DB schema as defined in `peppol.reporting.jdbc.schema` should be automatically created by Flyway.
+  Defaults to `false`.
+* **`peppol.reporting.flyway.baseline.version`** (optional): the Flyway baseline version to use.
+  Defaults to `0`.
+* **`peppol.reporting.flyway.history-table`** (since v4.1.3; optional): the name of the Flyway history table.
+  Defaults to `flyway_schema_history`.
+* **`peppol.reporting.flyway.debug-mode`** (since v4.1.3; optional): `true` to enable Flyway debug mode.
+  Defaults to `false`.
+* **`peppol.reporting.flyway.repair-mode`** (since v4.1.3; optional): `true` to enable Flyway repair mode.
+  Defaults to `false`.
 
 Because `peppol-reporting-backend-sql` is a library and not bound to any specific DB engine, both the JDBC driver and the matching Flyway database module are declared as `optional` (respectively `test` scope) and must be provided by the consuming application manually.
 Add the two dependencies matching your database engine:
@@ -362,53 +369,53 @@ This module is mainly meant for testing purposes.
 
 ### Submission to a remote collector
 
-Submodule `peppol-reporting-backend-httpclient` does not store data locally, but submits it via HTTP POST to a remote
-reporting collector, which stores the items and creates and sends the reports.
+Submodule `peppol-reporting-backend-httpclient` does not store data locally, but submits it via HTTP POST to a remote reporting collector, which stores the items and creates and sends the reports.
 This submodule was introduced in version 5.0.0.
 
-The items are sent as JSON envelopes (see above) with the content type `application/json`, in batches of at most the
-configured batch size. The request is authenticated with the HTTP header `X-Token`.
+The items are sent as JSON envelopes (see above) with the content type `application/json`, in batches of at most the configured batch size.
+The request is authenticated with the HTTP header `X-Token`.
 
-Each reporting item is submitted with its item ID, so that the collector can ignore items it already stored. Callers
-should use `storeReportingItem (String, PeppolReportingItem)` or `storeReportingItems (List <PeppolReportingItemWithID>)`
-with stable item IDs.
+Each reporting item is submitted with its item ID, so that the collector can ignore items it already stored.
+Callers should use `storeReportingItem (String, PeppolReportingItem)` or `storeReportingItems (List <PeppolReportingItemWithID>)` with stable item IDs.
 This backend does not implement `IPeppolReportingItemReader`, because the reports are created by the collector.
-Items with document types that are not eligible for reporting are skipped. All other items must belong to the
-configured Seat ID (the C2 ID for sent and the C3 ID for received messages, compared case-insensitively), otherwise an
-exception is thrown and nothing is submitted.
+Items with document types that are not eligible for reporting are skipped.
+All other items must belong to the configured Seat ID (the C2 ID for sent and the C3 ID for received messages, compared case-insensitively), otherwise an exception is thrown and nothing is submitted.
 
 The HTTP status code of the collector response is interpreted like this:
-* `2xx` - the envelope was accepted. An optional response body is logged.
-* `400` - the envelope was rejected. If the response body lists rejected items, a
-  `PeppolReportingSubmissionRejectedException` with the rejected items is thrown, otherwise a
-  `PeppolReportingBackendException`. No retry happens.
+* `2xx` - the envelope was accepted.
+  An optional response body is logged.
+* `400` - the envelope was rejected.
+  If the response body lists rejected items, a `PeppolReportingSubmissionRejectedException` with the rejected items is thrown, otherwise a `PeppolReportingBackendException`.
+  No retry happens.
 * `408`, `429` and `5xx`, as well as network errors - the submission is retried with exponential back-off and jitter.
-  If all attempts fail, a `PeppolReportingBackendException` is thrown, so that the caller can submit the items again
-  later.
-* Any other status code - a `PeppolReportingBackendException` is thrown. No retry happens.
+  If all attempts fail, a `PeppolReportingBackendException` is thrown, so that the caller can submit the items again later.
+* Any other status code - a `PeppolReportingBackendException` is thrown.
+  No retry happens.
 
-If an exception is thrown while submitting multiple batches, the batches submitted before were already stored by the
-collector. As the collector ignores duplicates, all items can be submitted again.
+If an exception is thrown while submitting multiple batches, the batches submitted before were already stored by the collector.
+As the collector ignores duplicates, all items can be submitted again.
 
 It supports the following configuration properties:
-* **`peppol.reporting.httpclient.url`**: the full URL of the collector endpoint to POST to. Must be an `http` or `https` URL;
-  a warning is logged for `http`, because the token is transmitted unencrypted.
+* **`peppol.reporting.httpclient.url`**: the full URL of the collector endpoint to POST to.
+  Must be an `http` or `https` URL; a warning is logged for `http`, because the token is transmitted unencrypted.
 * **`peppol.reporting.httpclient.token`**: the authentication token to send in the HTTP header `X-Token`
 * **`peppol.reporting.httpclient.seatid`**: the Seat ID of the reporting service provider
-* **`peppol.reporting.httpclient.sourceid`**: the stable ID of this Access Point deployment (max. 64 characters - a UUID is
-  recommended). It must stay the same across restarts.
-* **`peppol.reporting.httpclient.maxbatchsize`**: the maximum number of items per request. Must be between 1 and 100.
+* **`peppol.reporting.httpclient.sourceid`**: the stable ID of this Access Point deployment (max. 64 characters - a UUID is recommended).
+  It must stay the same across restarts.
+* **`peppol.reporting.httpclient.maxbatchsize`**: the maximum number of items per request.
+  Must be between 1 and 100.
   Defaults to `100`.
 * **`peppol.reporting.httpclient.retry.maxattempts`**: the maximum number of attempts per request, including the first one.
-  Must be at least 1. Defaults to `5`.
-* **`peppol.reporting.httpclient.retry.initialdelay`**: the delay before the first retry, e.g. `500ms` or `2s`. It is doubled
-  for every further retry. Defaults to `1s`.
-* **`peppol.reporting.httpclient.retry.maxdelay`**: the maximum delay between two attempts. Must not be smaller than the
-  initial delay. Defaults to `1m`.
-* The HTTP client settings of ph-httpclient (proxy, timeouts, TLS etc.) with the prefix `peppol.reporting.httpclient.`, e.g.
-  **`peppol.reporting.httpclient.http.proxy.host`** or **`peppol.reporting.httpclient.http.timeout.response`**.
-  They are only read if the provided configuration is an `IConfigWithFallback` (as e.g. the one created by
-  `ConfigFactory.getDefaultConfig ()`).
+  Must be at least 1.
+  Defaults to `5`.
+* **`peppol.reporting.httpclient.retry.initialdelay`**: the delay before the first retry, e.g. `500ms` or `2s`.
+  It is doubled for every further retry.
+  Defaults to `1s`.
+* **`peppol.reporting.httpclient.retry.maxdelay`**: the maximum delay between two attempts.
+  Must not be smaller than the initial delay.
+  Defaults to `1m`.
+* The HTTP client settings of ph-httpclient (proxy, timeouts, TLS etc.) with the prefix `peppol.reporting.httpclient.`, e.g. **`peppol.reporting.httpclient.http.proxy.host`** or **`peppol.reporting.httpclient.http.timeout.response`**.
+  They are only read if the provided configuration is an `IConfigWithFallback` (as e.g. the one created by `ConfigFactory.getDefaultConfig ()`).
 
 ## Data aggregation
 
@@ -421,8 +428,7 @@ Via the builder `TransactionStatisticsReport.builder ()`, the report of type `Tr
 
 ### Batched (streaming) aggregation to prevent Out-Of-Memory errors
 
-When working with large datasets (e.g., millions of records stored in MongoDB or another database),
-loading all `PeppolReportingItem` objects into memory at once can cause Out-Of-Memory errors.
+When working with large datasets (e.g., millions of records stored in MongoDB or another database), loading all `PeppolReportingItem` objects into memory at once can cause Out-Of-Memory errors.
 To handle this, the library provides **accumulator classes** that let you feed items in batches:
 
 * `EUSRReportingItemAccumulator` – for EUSR reports
@@ -487,15 +493,15 @@ TransactionStatisticsReportType aReport = TransactionStatisticsReport.builder ()
     .build ();
 ```
 
-The output produced by the accumulator-based approach is **functionally identical** to using
-`EndUserStatisticsReport.builder().reportingItemList(allItems).build()` or the equivalent TSR builder —
-all FullSet/Total counts and all Subset/Subtotal entries will match exactly.
+The output produced by the accumulator-based approach is **functionally identical** to using `EndUserStatisticsReport.builder().reportingItemList(allItems).build()` or the equivalent TSR builder — all FullSet/Total counts and all Subset/Subtotal entries will match exactly.
 
 ### Sizing guidance
 
 The accumulators avoid keeping the reporting items in memory, but they still keep the state of the reporting period in memory:
-* `EUSRReportingItemAccumulator` keeps every distinct end user ID once, mapped to an int index, and the full set and each subset keep the indices of their end users. Its memory grows with the number of distinct end users.
-* `TSRReportingItemAccumulator` keeps one counter per subtotal key, and each distinct string of the keys only once. Its memory grows with the number of distinct combinations of other service provider, document type, process and countries - not with the number of items.
+* `EUSRReportingItemAccumulator` keeps every distinct end user ID once, mapped to an int index, and the full set and each subset keep the indices of their end users.
+  Its memory grows with the number of distinct end users.
+* `TSRReportingItemAccumulator` keeps one counter per subtotal key, and each distinct string of the keys only once.
+  Its memory grows with the number of distinct combinations of other service provider, document type, process and countries - not with the number of items.
 
 The load test `LoadTestReportingItemAccumulator` in the `peppol-reporting` submodule measures this.
 It is not part of the normal build and is run explicitly:
@@ -536,14 +542,13 @@ All checks are performed against the default Schematrons provided by OpenPeppol.
 * TSR - Transaction Statistics Report
 * Report - Document containing OpenPeppol reporting information
 * Reporting - The process of transmitting a **Report** to OpenPeppol
-* Reporting Period - The period for which reporting data is to be collected and transmitted to OpenPeppol 
+* Reporting Period - The period for which reporting data is to be collected and transmitted to OpenPeppol
 
 # Migration from v4 to v5
 
-v5 replaces the stateful, singleton `IPeppolReportingBackendSPI` with a stateless provider SPI that creates closable
-backends. The v4 API is still available, but deprecated for removal. Code using only
-`PeppolReportingBackend.getBackendService ()` and `PeppolReportingBackend.withBackendDo (...)` compiles and works
-unchanged, with deprecation warnings.
+v5 replaces the stateful, singleton `IPeppolReportingBackendSPI` with a stateless provider SPI that creates closable backends.
+The v4 API is still available, but deprecated for removal.
+Code using only `PeppolReportingBackend.getBackendService ()` and `PeppolReportingBackend.withBackendDo (...)` compiles and works unchanged, with deprecation warnings.
 
 ## Using a backend
 
@@ -579,49 +584,43 @@ try (final IPeppolReportingBackend aBackend = PeppolReportingBackend.createBacke
 }
 ```
 
-Long-running applications (e.g. an Access Point) should create the backend once at startup, keep it, and close it at
-shutdown, instead of calling `withBackendDo` for every item. The backend is thread-safe.
+Long-running applications (e.g. an Access Point) should create the backend once at startup, keep it, and close it at shutdown, instead of calling `withBackendDo` for every item.
+The backend is thread-safe.
 
 ## Configuration
 
-* If more than one backend submodule is on the classpath, set **`peppol.reporting.backend`** to the ID of the backend
-  to use (`csv`, `httpclient`, `inmemory`, `mongodb`, `redis` or `sql`). In v4 more than one backend on the classpath
-  meant that no backend was available at all. The deprecated `initBackend` and `withBackendDo` also use this property.
+* If more than one backend submodule is on the classpath, set **`peppol.reporting.backend`** to the ID of the backend to use (`csv`, `httpclient`, `inmemory`, `mongodb`, `redis` or `sql`).
+  In v4 more than one backend on the classpath meant that no backend was available at all.
+  The deprecated `initBackend` and `withBackendDo` also use this property.
 * All backend-specific configuration properties are unchanged.
 
 ## Custom backend implementations
 
-Custom implementations of `IPeppolReportingBackendSPI` are no longer loaded via SPI. They can still be set with the
-deprecated `PeppolReportingBackend.setBackendService (...)`, but should be migrated:
+Custom implementations of `IPeppolReportingBackendSPI` are no longer loaded via SPI.
+They can still be set with the deprecated `PeppolReportingBackend.setBackendService (...)`, but should be migrated:
 
-1. Implement `IPeppolReportingBackendProviderSPI` (`getBackendID ()`, `getDisplayName ()` and `createBackend (IConfig)`)
-   and annotate it with `@IsSPIImplementation`.
-2. Rename the services file from `META-INF/services/com.helger.peppol.reporting.api.backend.IPeppolReportingBackendSPI`
-   to `META-INF/services/com.helger.peppol.reporting.api.backend.IPeppolReportingBackendProviderSPI`.
-3. Move the state that was set up in `initBackend` and released in `shutdownBackend` into a backend class created by
-   `createBackend`. Extend `AbstractPeppolReportingBackendWithReader` (or `AbstractPeppolReportingBackend` if the
-   backend can't read): implement `storeEligibleReportingItem`, `forEachReportingItemInRange` and optionally `onClose`.
-   The base classes validate the arguments, skip document types that are not eligible for reporting and reject calls
-   after closing.
+1. Implement `IPeppolReportingBackendProviderSPI` (`getBackendID ()`, `getDisplayName ()` and `createBackend (IConfig)`) and annotate it with `@IsSPIImplementation`.
+2. Rename the services file from `META-INF/services/com.helger.peppol.reporting.api.backend.IPeppolReportingBackendSPI` to `META-INF/services/com.helger.peppol.reporting.api.backend.IPeppolReportingBackendProviderSPI`.
+3. Move the state that was set up in `initBackend` and released in `shutdownBackend` into a backend class created by `createBackend`.
+   Extend `AbstractPeppolReportingBackendWithReader` (or `AbstractPeppolReportingBackend` if the backend can't read): implement `storeEligibleReportingItem`, `forEachReportingItemInRange` and optionally `onClose`.
+   The base classes validate the arguments, skip document types that are not eligible for reporting and reject calls after closing.
 4. Report configuration and connection errors in `createBackend` by throwing `PeppolReportingBackendException`.
-5. Tests based on `AbstractPeppolReportingBackendSPITest` (submodule `peppol-reporting-test`) implement
-   `createProvider ()` instead of `createBackend ()`.
+5. Tests based on `AbstractPeppolReportingBackendSPITest` (submodule `peppol-reporting-test`) implement `createProvider ()` instead of `createBackend ()`.
 
 ## Subclasses of the provided backends
 
-The `...SPI` class of each submodule (e.g. `PeppolReportingBackendSqlSPI`) is now the provider and no longer implements
-`IPeppolReportingBackendSPI`. It keeps its configuration constants. The storage logic moved to a new backend class
-(e.g. `PeppolReportingBackendSql`). The overridable hooks changed like this:
+The `...SPI` class of each submodule (e.g. `PeppolReportingBackendSqlSPI`) is now the provider and no longer implements `IPeppolReportingBackendSPI`.
+It keeps its configuration constants.
+The storage logic moved to a new backend class (e.g. `PeppolReportingBackendSql`).
+The overridable hooks changed like this:
 
 * Redis: `createJedisPool (IConfig)` was renamed to `createRedisClient (IConfig)`
-* MongoDB: `createDefaultClientWrapper (IConfig)` and `createClientWrapper (IConfig)` no longer return `null` but throw
-  `PeppolReportingBackendException` on invalid configuration
+* MongoDB: `createDefaultClientWrapper (IConfig)` and `createClientWrapper (IConfig)` no longer return `null` but throw `PeppolReportingBackendException` on invalid configuration
 * SQL: `createReportingDataSourceProvider (IJdbcConfiguration)` must not return `null`
 
 ## Changed behaviour
 
-* MongoDB: a failed or not acknowledged insert now throws `PeppolReportingBackendException` instead of
-  `IllegalStateException`
+* MongoDB: a failed or not acknowledged insert now throws `PeppolReportingBackendException` instead of `IllegalStateException`
 * SQL: a failed insert or Flyway migration now throws `PeppolReportingBackendException`
 * CSV: configuration errors now throw `PeppolReportingBackendException` instead of being only logged
 * Storing or reading on a closed backend throws `IllegalStateException`
@@ -880,7 +879,7 @@ v1.1.0 - 2023-07-02
 
 v1.0.0 - 2023-04-26
 * Initial Version
-* Supports EUSR 1.0.0 and TSR 1.0.1 
+* Supports EUSR 1.0.0 and TSR 1.0.1
 
 ---
 
