@@ -18,7 +18,9 @@ package com.helger.peppol.reporting.backend.sql.config;
 
 import org.jspecify.annotations.Nullable;
 
+import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.style.IsSPIImplementation;
+import com.helger.annotation.style.ReturnsMutableCopy;
 import com.helger.base.thirdparty.ELicense;
 import com.helger.base.thirdparty.IThirdPartyModule;
 import com.helger.base.thirdparty.IThirdPartyModuleProviderSPI;
@@ -31,6 +33,7 @@ import com.helger.base.version.Version;
  * @author Philip Helger
  */
 @IsSPIImplementation
+@Immutable
 public final class ThirdPartyModuleProvider_prb_sql implements IThirdPartyModuleProviderSPI
 {
   private static final IThirdPartyModule FLYWAY = ThirdPartyModule.builder ()
@@ -42,6 +45,7 @@ public final class ThirdPartyModuleProvider_prb_sql implements IThirdPartyModule
                                                                   .build ();
 
   @Nullable
+  @ReturnsMutableCopy
   public IThirdPartyModule [] getAllThirdPartyModules ()
   {
     return new IThirdPartyModule [] { FLYWAY };

@@ -48,6 +48,7 @@ import com.helger.config.Config;
 import com.helger.config.ConfigFactory;
 import com.helger.config.IConfig;
 import com.helger.config.source.appl.ConfigurationSourceFunction;
+import com.helger.datetime.helper.PDTFactory;
 import com.helger.peppol.reporting.api.PeppolReportingItem;
 import com.helger.peppol.reporting.api.PeppolReportingItemWithID;
 import com.helger.peppol.reporting.api.backend.IPeppolReportingBackend;
@@ -143,7 +144,7 @@ public abstract class AbstractPeppolReportingBackendSPITest
     // via Assume rather than reported as a failure.
     try
     {
-      final LocalDate aToday = LocalDate.now ();
+      final LocalDate aToday = PDTFactory.getCurrentLocalDate ();
       m_aReader.iterateReportingItems (aToday, aToday).forEach (x -> {});
     }
     catch (final RuntimeException | PeppolReportingBackendException ex)

@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.concurrent.ThreadSafe;
 import com.helger.base.debug.GlobalDebug;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.io.stream.StreamHelper;
@@ -50,6 +51,7 @@ import com.mongodb.event.CommandSucceededEvent;
  *
  * @author Philip Helger
  */
+@ThreadSafe
 public class MongoClientWrapper implements AutoCloseable
 {
   private static final class LoggingCommandListener implements CommandListener

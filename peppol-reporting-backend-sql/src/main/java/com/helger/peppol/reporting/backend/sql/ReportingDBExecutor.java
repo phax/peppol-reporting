@@ -22,6 +22,7 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.helger.annotation.concurrent.NotThreadSafe;
 import com.helger.db.api.config.IJdbcConfiguration;
 import com.helger.db.jdbc.IHasDataSource;
 import com.helger.db.jdbc.executor.DBExecutor;
@@ -31,6 +32,7 @@ import com.helger.db.jdbc.executor.DBExecutor;
  *
  * @author Philip Helger
  */
+@NotThreadSafe
 public final class ReportingDBExecutor extends DBExecutor
 {
   private static final Logger LOGGER = LoggerFactory.getLogger (ReportingDBExecutor.class);

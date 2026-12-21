@@ -34,7 +34,7 @@ import com.helger.base.string.StringImplode;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.config.IConfig;
-import com.helger.peppol.reporting.api.PeppolReportingAPIVersion;
+import com.helger.peppol.reporting.api.CPeppolReportingApiVersion;
 
 /**
  * This is the entry class for the reporting backend. It finds all
@@ -172,7 +172,7 @@ public final class PeppolReportingBackend
     LOGGER.info ("Creating Peppol Reporting backend '" +
                  aProvider.getDisplayName () +
                  "/" +
-                 PeppolReportingAPIVersion.BUILD_VERSION +
+                 CPeppolReportingApiVersion.BUILD_VERSION +
                  "'");
     return aProvider.createBackend (aConfig);
   }

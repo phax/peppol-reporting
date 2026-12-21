@@ -17,29 +17,22 @@
 package com.helger.peppol.reporting.api;
 
 import com.helger.annotation.concurrent.Immutable;
-import com.helger.base.version.BuildVersionInfo;
 
 /**
  * Contains the version number of the Peppol Reporting API.
  *
  * @author Philip Helger
  * @since 2.0.0
+ * @deprecated Use {@link CPeppolReportingApiVersion} instead
  */
 @Immutable
+@Deprecated (forRemoval = true, since = "5.1.0")
 public final class PeppolReportingAPIVersion
 {
   /** Current version - from properties file */
-  public static final String BUILD_VERSION;
+  public static final String BUILD_VERSION = CPeppolReportingApiVersion.BUILD_VERSION;
   /** Build timestamp - from properties file */
-  public static final String BUILD_TIMESTAMP;
-
-  static
-  {
-    final BuildVersionInfo aInfo = BuildVersionInfo.readFromClassPath (PeppolReportingAPIVersion.class,
-                                                                       "peppol-reporting-api-version.properties");
-    BUILD_VERSION = aInfo.getVersion ();
-    BUILD_TIMESTAMP = aInfo.getTimestamp ();
-  }
+  public static final String BUILD_TIMESTAMP = CPeppolReportingApiVersion.BUILD_TIMESTAMP;
 
   private PeppolReportingAPIVersion ()
   {}

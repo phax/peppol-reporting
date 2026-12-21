@@ -1,5 +1,13 @@
 # CLAUDE.md
 
+## Build
+
+- The forbidden-apis plugin runs on main and test code of all modules (`ph-forbidden-apis` signatures, activated in
+  the root POM). `System.out`, `new ByteArrayOutputStream`, `String.split` and similar fail the build; use the
+  ph-commons replacements.
+- The runtime version is `CPeppolReportingApiVersion` in `peppol-reporting-api`; `PeppolReportingAPIVersion` is
+  deprecated for removal.
+
 ## SQL backend (Flyway)
 
 - Migrations live in `peppol-reporting-backend-sql/src/main/resources/db/reporting-<db>` for `db2`, `mysql`,

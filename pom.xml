@@ -181,4 +181,28 @@
     <module>peppol-reporting-backend-httpclient</module>
     <module>peppol-reporting-backend-sql</module>
   </modules>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <configuration>
+          <signaturesArtifacts>
+            <signaturesArtifact>
+              <groupId>com.helger</groupId>
+              <artifactId>ph-forbidden-apis</artifactId>
+              <version>1.1.2</version>
+              <type>jar</type>
+              <path>forbidden-apis-java9.txt</path>
+            </signaturesArtifact>
+          </signaturesArtifacts>
+          <excludes>
+            <!-- uses the JDK built-in com.sun.net.httpserver.HttpServer as mock collector -->
+            <exclude>**/PeppolReportingBackendHttpClientSPITest*.class</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>

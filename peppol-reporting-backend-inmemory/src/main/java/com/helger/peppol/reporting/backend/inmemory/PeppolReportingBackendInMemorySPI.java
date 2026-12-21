@@ -19,6 +19,7 @@ package com.helger.peppol.reporting.backend.inmemory;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.style.IsSPIImplementation;
 import com.helger.config.IConfig;
 import com.helger.peppol.reporting.api.backend.IPeppolReportingBackendProviderSPI;
@@ -30,6 +31,7 @@ import com.helger.peppol.reporting.api.backend.IPeppolReportingBackendProviderSP
  * @author Philip Helger
  */
 @IsSPIImplementation
+@Immutable
 public class PeppolReportingBackendInMemorySPI implements IPeppolReportingBackendProviderSPI
 {
   public static final String BACKEND_ID = "inmemory";

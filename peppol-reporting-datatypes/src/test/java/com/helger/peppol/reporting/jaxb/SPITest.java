@@ -14,28 +14,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.helger.peppol.reporting.api;
-
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
+package com.helger.peppol.reporting.jaxb;
 
 import org.junit.Test;
 
+import com.helger.unittestext.SPITestHelper;
+
 /**
- * Test class for class {@link PeppolReportingAPIVersion}
+ * Test SPI definitions
  *
  * @author Philip Helger
  */
-public final class PeppolReportingAPIVersionTest
+public final class SPITest
 {
   @Test
-  public void testBasic ()
+  public void testBasic () throws Exception
   {
-    assertNotEquals ("undefined", PeppolReportingAPIVersion.BUILD_VERSION);
-    assertNotEquals ("undefined", PeppolReportingAPIVersion.BUILD_TIMESTAMP);
-
-    // Check variable resolution
-    assertFalse (PeppolReportingAPIVersion.BUILD_VERSION.contains ("${"));
-    assertFalse (PeppolReportingAPIVersion.BUILD_TIMESTAMP.contains ("${"));
+    SPITestHelper.testIfAllSPIImplementationsAreValid ();
   }
 }

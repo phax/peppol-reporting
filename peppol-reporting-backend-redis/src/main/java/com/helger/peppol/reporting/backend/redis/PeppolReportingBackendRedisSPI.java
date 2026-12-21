@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.style.IsSPIImplementation;
 import com.helger.annotation.style.OverrideOnDemand;
 import com.helger.base.enforce.ValueEnforcer;
@@ -40,6 +41,7 @@ import redis.clients.jedis.exceptions.JedisException;
  * @author Philip Helger
  */
 @IsSPIImplementation
+@Immutable
 public class PeppolReportingBackendRedisSPI implements IPeppolReportingBackendProviderSPI
 {
   public static final String BACKEND_ID = "redis";

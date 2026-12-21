@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.concurrent.ThreadSafe;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.peppol.reporting.api.PeppolReportingItem;
 
@@ -36,6 +37,7 @@ import com.helger.peppol.reporting.api.PeppolReportingItem;
  * @author Philip Helger
  * @since 5.0.0
  */
+@ThreadSafe
 public abstract class AbstractPeppolReportingBackendWithReader extends AbstractPeppolReportingBackend implements
                                                                IPeppolReportingItemReader
 {

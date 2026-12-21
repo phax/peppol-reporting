@@ -22,6 +22,7 @@ import java.util.Map;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.concurrent.Immutable;
+import com.helger.annotation.style.ReturnsMutableCopy;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.collection.commons.CommonsHashMap;
 import com.helger.datetime.format.PDTFromString;
@@ -56,6 +57,7 @@ public final class PeppolReportingRedisHelper
    * @return The created Map and never <code>null</code>.
    */
   @NonNull
+  @ReturnsMutableCopy
   public static Map <String, String> toMap (@NonNull final PeppolReportingItem aValue)
   {
     ValueEnforcer.notNull (aValue, "Value");

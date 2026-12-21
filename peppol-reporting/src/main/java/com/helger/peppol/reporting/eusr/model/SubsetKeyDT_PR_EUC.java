@@ -19,6 +19,7 @@ package com.helger.peppol.reporting.eusr.model;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.style.MustImplementEqualsAndHashcode;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.hashcode.HashCodeGenerator;
@@ -31,6 +32,7 @@ import com.helger.base.tostring.ToStringGenerator;
  * @since 1.2.0
  */
 @MustImplementEqualsAndHashcode
+@Immutable
 public final class SubsetKeyDT_PR_EUC implements IEUSRSubsetKey <SubsetKeyDT_PR_EUC>
 {
   public static final String TYPE = "PerDT-PR-EUC";

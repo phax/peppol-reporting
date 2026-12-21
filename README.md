@@ -262,6 +262,10 @@ It supports the following configuration properties:
 * **`peppol.reporting.jdbc.debug.transactions`** (optional): if `true` enables logging of SQL transactions. Defaults to `false`. 
 * **`peppol.reporting.jdbc.debug.sql`** (optional): if `true` enables logging of SQL statements. Defaults to `false`.
 
+For MySQL and MariaDB, create the database with the character set `utf8mb4`, e.g. `CREATE DATABASE peppol_reporting DEFAULT CHARACTER SET utf8mb4;`.
+Do not specify an explicit collation, so that the default collation of `utf8mb4` is used.
+The table created by Flyway also uses `utf8mb4`, and tables with different collations cannot be compared in joins.
+
 Database change management is done with the Open Source version of Flyway.
 All the Flyway DDL scripts are available in the folder https://github.com/phax/peppol-reporting/tree/main/peppol-reporting-backend-sql/src/main/resources/db
 
@@ -660,6 +664,11 @@ v5.1.0 - work in progress
 * (SQL) The Flyway migration `V2` adds the generated primary key column `id` to the table `peppol_reporting_item` for all databases, because MySQL Group Replication (InnoDB Cluster) rejects writes to tables without a primary key.
   On MySQL the table is rebuilt, which can take a while for a large table.
   See [#31](https://github.com/phax/peppol-reporting/issues/31)
+* Added the class `CPeppolReportingApiVersion` and deprecated `PeppolReportingAPIVersion` for removal
+* (HttpClient) The message of a failed parsing of the response of the remote collector is escaped before it is logged
+* The forbidden-apis Maven plugin is now active for all modules
+* Added the missing thread-safety annotations to the SPI implementations, the subtotal and subset keys, the accumulators and the backend base classes
+* Added a hint to create the MySQL/MariaDB database with the character set `utf8mb4` to the README
 
 v5.0.1 - 2026-12-16
 * Requires at least ph-commons 12.9.2

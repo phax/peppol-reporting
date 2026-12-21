@@ -21,6 +21,7 @@ import java.util.Map;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.concurrent.NotThreadSafe;
 import com.helger.base.numeric.BigHelper;
 import com.helger.collection.commons.CommonsHashMap;
 import com.helger.collection.commons.CommonsTreeMap;
@@ -52,6 +53,7 @@ import com.helger.peppol.reporting.jaxb.tsr.v101.TransactionStatisticsReportType
  * @author Philip Helger
  * @since 4.1.4
  */
+@NotThreadSafe
 public class TSRReportingItemAccumulator
 {
   private static final class TransactionCounter

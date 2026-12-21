@@ -37,6 +37,7 @@ import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.concurrent.ThreadSafe;
 import com.helger.annotation.style.VisibleForTesting;
 import com.helger.base.enforce.ValueEnforcer;
+import com.helger.base.log.LogEscapeHelper;
 import com.helger.base.string.StringHelper;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.CommonsHashSet;
@@ -245,7 +246,8 @@ public class PeppolReportingBackendHttpClient extends AbstractPeppolReportingBac
     }
     catch (final IllegalArgumentException ex)
     {
-      LOGGER.warn ("Failed to interpret the response of the remote Peppol Reporting collector: " + ex.getMessage ());
+      LOGGER.warn ("Failed to interpret the response of the remote Peppol Reporting collector: " +
+                   LogEscapeHelper.getEscaped (ex.getMessage ()));
       return null;
     }
   }
