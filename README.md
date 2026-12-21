@@ -653,7 +653,7 @@ Note: all v1.x releases used the group ID `com.helger` only.
 
 # News and Noteworthy
 
-v5.1.0 - work in progress
+v5.1.0 - 2026-12-21
 * Added `IPeppolReportingBackend.isReady (Duration)` to check if the backend can currently reach its storage, e.g. for readiness checks.
   Implemented for the SQL, MongoDB, Redis and CSV backends.
   See [#29](https://github.com/phax/peppol-reporting/issues/29)
