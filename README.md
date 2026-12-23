@@ -586,6 +586,17 @@ try (final IPeppolReportingBackend aBackend = PeppolReportingBackend.createBacke
 
 Long-running applications (e.g. an Access Point) should create the backend once at startup, keep it, and close it at shutdown, instead of calling `withBackendDo` for every item.
 The backend is thread-safe.
+`PeppolReportingBackendSingleton` does exactly that inside the global scope of ph-scopes:
+
+```java
+// At startup, after the global scope was created
+PeppolReportingBackendSingleton.setConfig (aConfig);
+
+// For every reporting item - the backend is created on the first call only
+PeppolReportingBackendSingleton.getBackend ().storeReportingItem (sTransactionID, aReportingItem);
+
+// The backend is closed when the global scope ends (ScopeManager.onGlobalEnd ())
+```
 
 ## Configuration
 
@@ -654,6 +665,9 @@ Note: all v1.x releases used the group ID `com.helger` only.
 # News and Noteworthy
 
 v5.1.0 - work in progress
+* Added the global scope singleton `PeppolReportingBackendSingleton`, which creates the backend once from the configuration provided via `setConfig` and closes it when the global scope ends.
+  `getBackendOrNull ()` returns the backend without creating it, e.g. for health checks.
+  `peppol-reporting-api` now depends on `ph-scopes`
 * Added `IPeppolReportingBackend.isReady (Duration)` to check if the backend can currently reach its storage, e.g. for readiness checks.
   Implemented for the SQL, MongoDB, Redis and CSV backends.
   See [#29](https://github.com/phax/peppol-reporting/issues/29)
